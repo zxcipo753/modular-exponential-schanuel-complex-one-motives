@@ -1,0 +1,2370 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[textwidth=6.18in,textheight=9in,centering]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{26,60,90}
+\usepackage[colorlinks=true,allcolors=ink,bookmarksnumbered=true,
+  pdfauthor={Peiwei Wu and Qian Peng},pdfusetitle]{hyperref}
+\allowdisplaybreaks[1]
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\setlist{itemsep=3pt,topsep=5pt,leftmargin=*}
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+\newtheorem{lemma}{Lemma}
+\newtheorem{prop}[lemma]{Proposition}
+\newtheorem{cor}[lemma]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\Gm}{\mathbb G_m}
+\newcommand{\Ga}{\mathbb G_a}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\LaQ}{\Lambda_{\Q}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\an}{\mathrm{an}}
+\newcommand{\sm}{\mathrm{sm}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\mt}{\mathfrak{mt}}
+\newcommand{\frn}{\mathfrak n}
+\newcommand{\frm}{\mathfrak m}
+\newcommand{\slt}{\mathfrak{sl}_2}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\st}[1]{{}^{*}\!#1}
+\newcommand{\HP}{\hyperlink{hp11}{\textup{H-P11}}}
+\newcommand{\spn}[2]{\langle #1\rangle_{#2}}
+\DeclareMathOperator{\trdeg}{trdeg}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\Lie}{Lie}
+\DeclareMathOperator{\MT}{MT}
+\DeclareMathOperator{\Loc}{Loc}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator{\pr}{pr}
+\DeclareMathOperator{\Gr}{Gr}
+\DeclareMathOperator{\Der}{Der}
+\DeclareMathOperator{\divi}{div}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\revision}{0a7d702ba75db81ba09de7600adeefcd637588c1}
+\newcommand{\oaipaper}[2]{\href{https://github.com/openai/math/blob/\revision/preprints/#1-December-11-2026/paper.pdf}{\emph{#2}}}
+\newcommand{\oaisource}[2]{\href{https://github.com/openai/math/blob/\revision/lean/OAI/NumberTheory/Transcendence/#1.lean}{\texttt{#2.lean}}}
+
+\title{Unconditional counterexamples to Bertolin's numerical semi-elliptic conjecture and conditional Schanuel bounds for modular values, exponentials and complex 1-motives}
+\author{Peiwei Wu \and Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}}
+\date{December 13, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Propositions~\ref{pr:noncm} and~\ref{pr:cm} unconditionally disprove
+Bertolin's printed numerical semi-elliptic Conjecture~0.2. In a non-CM
+family the proposed lower bound is \(m+4\) and seven generators
+suffice up to algebraic extension, a deficit of at least \(m-3\).
+A CM example violates the bound even for kernel relations supported
+on the extra block. In both examples \(s=0\), the points are distinct
+and nontorsion, and there are no Cartier-dual pairs. Cancellation
+between a logarithmic shift and a Serre multiplier obstructs the
+deduction of the printed formula by Bertolin's Theorem~0.4.
+
+Under a finite-precision period submersion hypothesis (H-P11),
+we prove a rank inequality at ordinary complex points. For simultaneous
+modular and exponential data over the field of all classical periods
+it gives three dimensions per isogeny class with transcendental
+\(j\) and one per independent logarithm modulo logarithms of algebraic
+numbers. We also deduce the generalized period inequality for arbitrary
+complex \(1\)-motives and the independent-input semi-elliptic bound.
+The proof separates monodromy along a comparison fiber from monodromy
+on the algebraic locus of the coordinates constant along that fiber.
+\end{abstract}
+
+\section{Two questions about period coordinates}\label{sec:intro}
+
+In an extension of an elliptic curve by the multiplicative group,
+a point above an elliptic logarithm \(p\) has a coordinate of the form
+\(e^t f_q(p)\), where \(f_q\) is a Serre function. How much
+transcendence does an additional \(t\) force? The answer depends on
+the change of trivialization under multiplication. For example, replacing
+\(q\) by \(jq\) introduces a factor
+\(\exp(-p(\zeta(jq)-j\zeta(q)))\). Its exponent can cancel a new
+logarithm even when the new logarithms are independent modulo
+\(2\pi\ii\Q\).
+
+\paragraph{Unconditional result.}
+Propositions~\ref{pr:noncm} and~\ref{pr:cm} disprove the literal
+numerical assertion of Bertolin \cite[pp.~3--4, Conjecture~0.2,
+equations (0.1)--(0.3)]{Bsemi}. For every \(m\ge4\) the first
+example gives a deficit of at least \(m-3\), with \(s=0\), distinct
+nontorsion points and no Cartier-dual pairs. At \(m=5\) the proposed
+lower bound is nine and the upper bound is seven. The second example
+gives ten against at most eight even if one requires the relations
+to be supported on the extra block. These facts obstruct the use of
+\cite[Theorem~0.4]{Bsemi} to derive the printed formula from the
+generalized period conjecture. They leave the intrinsic period
+inequality intact. The counterexamples in Section~\ref{sec:test}
+can be read independently of the comparison argument. They use
+neither a conjectural input nor any theorem from an unrefereed preprint.
+
+\paragraph{Conditional results.}
+For a period matrix varying with a complex parameter, which infinitesimal
+changes are compatible with all the algebraic relations at one point?
+The preprint \cite[Theorem~7.6]{P11} gives a submersion on a locus
+defined at finite precision. That locus may vary with the precision
+and the choice of representative. We explain how to obtain an
+inclusion of Lie algebras on the ordinary algebraic locus and how to
+retain the dimension of its intersection with the comparison graph.
+Throughout, the positive arithmetic bounds are conditional on
+Hypothesis~\HP\ of Section~\ref{sec:input}. We make no claim of an
+independent verification of the arithmetic proof in \cite{P11}.
+
+Put \(k=\overline{\Q}\subset\C\), \(\theta=2\pi\ii\), and let
+\(\PP\) be the fraction field of the ring of classical Kontsevich--Zagier
+periods. Algebraic closure in \(\C\) does not change the transcendence
+degrees under consideration. In a specified algebraic chart,
+\(\Loc_k(a)\) is the reduced irreducible variety cut out by the
+kernel of evaluation at \(a\) over \(k\). Thus \(a\) is generic over
+\(k\) on this locus. We use the full Mumford--Tate group \(\MT(V)\),
+the rational Tannaka group of the category generated by the mixed
+Hodge structure \(V\) with the underlying vector space functor.
+Write \(\mt(V)=\Lie(\MT(V))_{\C}\). Unless a ground field is
+specified, tangent spaces and Lie algebras in rank calculations
+are complexified.
+
+\setcounter{mainthm}{15}
+\begin{mainthm}[Pointwise comparison]\label{th:P}
+Assume \HP. Let \(V\) be a path-geometric triple on \(S\) as in
+Section~\ref{sec:input}. At \(s\in S(\C)\) choose a local Betti marking
+and a regular algebraic de Rham frame over \(k\). Write \(c\) for
+Betti-to-de Rham comparison, \(\sigma\) for the variable frame, and set
+\[
+ a=(s,c(s)),\qquad W=\Loc_k(a),\qquad
+ B=(W^{\an}\cap\Gamma_c)_a,\qquad \Omega=\sigma^{-1}\nabla\sigma .
+\]
+Here \(\Gamma_c\) is the graph in this marking. The germ \(B\) is
+smooth, and
+\begin{equation}\label{eq:P}
+\begin{aligned}
+ \mt(V_s)&\subseteq\Omega_a(T_aW),\\
+ \trdeg_k k(s,c(s))&=\dim B+\rk(\Omega_a|_{T_aW})\\
+ &\ge \dim B+\dim\MT(V_s).
+\end{aligned}
+\end{equation}
+\end{mainthm}
+
+The statement is local on a smooth base covered by charts carrying
+these data. A holomorphic change of frame need not preserve \(W\).
+The algebraicity of the chosen frame is essential.
+
+\setcounter{mainthm}{0}
+\begin{mainthm}[Modular and exponential values]\label{th:A}
+Assume \HP. For two finite lists \(\tau_i\in\HH\), \(z_a\in\C\),
+either of which may be empty, concatenate the tuples
+\[
+ D=\big((\tau_i,j(\tau_i),j'(\tau_i),j''(\tau_i))_i,\,
+            (z_a,e^{z_a})_a\big).
+\]
+Primes denote ordinary derivatives in \(\tau\). Count classes of the
+listed \(\tau_i\) under \(\GL_2^+(\Q)\). Let \(n_*\) count classes
+with transcendental \(j\), \(n_0\) all non-CM classes, and \(c_*\)
+the CM classes with at least one \emph{listed} representative having
+nonzero \(j\). Put
+\[
+ \begin{aligned}
+ L&=\{z\in\C:e^z\in k^\times\},&
+ r_*&=\dim_{\Q}\spn{z_a\bmod L}{\Q},\\
+ r&=\dim_{\Q}\spn{z_a}{\Q},&
+ e&=\dim_{\Q}(\spn{z_a}{\Q}\cap\Q\theta).
+ \end{aligned}
+\]
+Then
+\begin{equation}\label{eq:A}
+\begin{aligned}
+ \trdeg_{\PP}\PP(D)&\ge 3n_*+r_*,\\
+ \trdeg_k k(\theta,D)&\ge 1+3n_0+c_*+r-e,\\
+ \trdeg_k k(D)&\ge 3n_0+c_*+r.
+\end{aligned}
+\end{equation}
+\end{mainthm}
+
+For instance, if \(\tau\in\HH\) is algebraic of degree greater than
+two, then, under \HP, the four numbers
+\[
+                 j(\tau),\quad j'(\tau),\quad j''(\tau),\quad e^{2\pi\ii\tau}
+\]
+are algebraically independent over \(\PP\) (compare
+\cite[Corollary~5.1]{Goel} for the corresponding five-number
+independence with \(\pi\) over \(k\)). The entire
+modular tuple at an algebraic invariant belongs to \(\PP\).
+Section~\ref{sec:ell} gives sharpness examples for all three bounds.
+
+\begin{mainthm}[Complex \(1\)-motives]\label{th:B}
+Assume \HP. For a Deligne \(1\)-motive \(M/K\), \(K\subset\C\), let
+\(P_M\) be a comparison matrix in rational Betti and \(K\)-de Rham
+bases. Then
+\begin{equation}\label{eq:B}
+ \trdeg_{\Q} K(P_M)\ \ge\ \dim\MT(M)
+       =\dim G_{\mathrm{mot}}(M_{\bar K}).
+\end{equation}
+The motivic group is taken in Nori motives over the algebraic closure
+\(\bar K\) of \(K\) in \(\C\). On the smooth field-of-definition
+model of Section~\ref{sec:motive} one can add \(\dim B\) to the lower bound.
+\end{mainthm}
+
+Here \(k(s)\) records a model and its bases, data that a coarse moduli
+point alone need not specify. The group equality in \eqref{eq:B} is
+Andr\'e's theorem \cite{AndreOne}. The arithmetic assertion concerns
+\emph{total} transcendence degree over \(\Q\). Corollaries~\ref{cor:sa}
+and~\ref{cor:ind} give the semi-abelian formulations of
+\cite{BPSS} and the independent-input statement of \cite{Bsemi}.
+
+\paragraph{Why two bases enter.}
+A coordinate can be constant on \(B\) and transcendental over \(k\).
+For instance, the equation that a marked period ratio equal a given
+algebraic number can isolate a transcendental modular invariant.
+Monodromy on the complex Zariski closure of the projection of \(B\)
+then sees no variation of that invariant. The invariant varies on
+its locus over \(k\). A slice of \(B\) at algebraic coordinate values
+will recover the generic group on this second base
+(Lemma~\ref{lem:slice}). In Proposition~\ref{pr:finite} the resulting
+directions occur in the image of a projection whose kernel already
+contains the first monodromy group. This permits arbitrary classical
+periods as coefficients without a disjointness assumption on their
+Hodge groups.
+
+The distinction from the fixed algebraic-\(j\) statements in
+\cite{OAIcode} is precisely the contribution of transcendental
+invariants in Theorem~\ref{th:A} and Corollary~\ref{cor:diff}.
+Long and Le Blanc \cite{LL} treat relative exponentiation. We claim
+no novelty for the exponential-only specialization, including over
+\(\PP\). Section~\ref{sec:scope} compares the precise statements.
+
+
+\section{The finite-precision input}\label{sec:input}
+
+We specify the hypothesis in the elementary enlargement of
+\cite[Sections~6--7]{P11}. This is the only setting of that paper used
+here. All references to its pages use the printed pagination.
+
+\subsection{The three realizations}
+
+Let \(S/k\) be smooth, connected and quasi-projective. A triple on
+\(S\) consists of the following data \cite[Definition~6.4, p.~19]{P11}.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item An admissible rational variation of mixed Hodge structure
+on \(S(\C)\), polarizable on the weight gradeds, with a full invariant
+lattice and quasi-unipotent local monodromy at infinity.
+\item A regular singular integrable connection over \(k\) with algebraic
+Hodge filtration, and a comparison identifying the complex Betti
+local system with the horizontal sections and matching the filtrations.
+\item A lisse \(\Q_2\)-system on a number field model with a geometric
+identification with the Betti system tensored with \(\Q_2\) by
+Betti--\'etale comparison.
+\end{enumerate}
+Morphisms are rational and compatible in the three realizations after
+a possible finite extension of the number field. The Tate triple
+\(\Q(1)\) has cyclotomic action and comparison \(\theta\) for the
+positive loop.
+
+An \emph{anchor} on a smooth connected affine variety \(D\) is a pure
+weight-zero triple \(L_0\) with a Betti polarization whose complex local
+system is a multiplicity-free sum of simple systems. A specified point
+\(o\in D(k)\) carries a morphism \(\Q(0)\to (L_0)_o\) of triples whose
+vector is cyclic under geometric monodromy. Away from finitely many
+primes the lisse system must extend over a smooth model and be
+punctually pure of weight zero for every complex embedding. The unit
+on a point is an anchor. These are the conditions of
+\cite[Definition~6.5]{P11}. Its Lemma~6.6 concerns lifting flat
+endomorphisms of anchors.
+
+For a smooth affine family \(A/S\) of relative dimension \(d\)
+with a map from its total space to \(D\), use the fiber cohomologies
+\(H^d(A,L_0)(i)\), \(i\in\Z\), with the indicated pullback of \(L_0\).
+Work over a dense open admitting a smooth projective compactification
+of the family with relative simple normal crossings boundary. A triple
+is \emph{path-geometric} (PG) if on a dense open, after a finite
+\'etale cover, it is a subquotient of a finite sum of these generators
+compatibly in the three realizations
+\cite[Definition~6.7, p.~20]{P11}. All varieties and maps are over
+\(k\). Different summands may use different anchors.
+Proposition~6.8 of \cite[p.~21]{P11} concerns the variation chosen
+there in Proposition~2.6 on a mixed Shimura component. For the
+realizations needed below we construct presentations with unit
+anchors directly.
+
+\subsection{Scale, algebraic data and residues}
+
+Work in a countably saturated elementary enlargement \(\UU\) of a
+sufficiently large part of ordinary mathematics, for instance an
+ultrapower along a nonprincipal ultrafilter on the positive integers.
+A star denotes enlargement. Algebraic and analytic constructions in
+this setting are internal. In particular, an internally finite list
+can have nonstandard length. Fix a positive infinite real \(u\).
+Exponents implicit in \(O(1)\) are standard. For \(x\ge0\) and
+standard \(a\) use the cut
+\[
+ x\le u^{a+o(1)}
+ \quad\Longleftrightarrow\quad
+ x\le u^b\quad\text{for every standard rational }b>a .
+\]
+In standard ambient dimension an internal list of algebraic data is
+\emph{low} when its length, polynomial degrees, the absolute degree
+of \emph{one common} coefficient number field and the absolute
+logarithmic heights are all bounded by \(u^{o(1)}\). Use sup norms
+at each place, prepend \(1\) in affine height, use affine height of
+the coefficient vector for polynomials, and normalize projective
+coordinates by a nonzero coordinate. Joint and separate height
+bounds agree at this scale by summation. A low set has a constructible
+description by such data, counting the polynomials in its Boolean
+formula and describing any part omitted from the closure. Low maps
+have low graphs.
+
+For a standard real \(g\ge0\) put
+\[
+ \Delta=\{t\in\st{\R}: |t|\le u^{g+o(1)}\}.
+\]
+A scalar \(z\in\st{\C}\) is \emph{moderate} if
+\(\log^+|z|\in\Delta\), and \emph{negligible} if it is zero or its
+inverse is not moderate. The negligible scalars are the maximal
+ideal of the moderate ring. Take residues coordinatewise. A nonzero
+low scalar is a unit by the product formula. The cut \(\Delta\)
+absorbs multiplication by low degrees, so low polynomials preserve
+moderateness and respect residues. A moderate tuple has \emph{gap}
+if every low polynomial taking a negligible value there vanishes
+there exactly.
+
+The \emph{exact low locus} of a point in a low locally closed chart
+is the smallest relatively closed low subvariety containing it.
+For a residue use the exact low locus of a representative with gap.
+Equivalently use all low equations true in the residue. A coordinate
+projection maps this residue low locus dominantly to the corresponding
+locus. These are the conventions of \cite[Sections~7.1, 7.3--7.5,
+Lemmas~7.2--7.5, pp.~26--33]{P11}. In fixed dimension components,
+singular loci and closures of projections are low by elimination.
+Taking a component of least dimension and intersecting with any
+other candidate proves minimality. The point avoids every proper
+low closed subset of its exact locus and hence is smooth on it.
+The graph representative we need is expressly included in clause~(ii)
+below.
+
+\subsection{Marked comparisons}
+
+Fix an ordinary PG system with its presentation, allowing a direct sum
+specified in all realizations. Pass to a connected finite \'etale
+level trivializing the lattice modulo \(4\), and include a separate
+Tate summand. Use the sector charts of \cite[Section~6.2, pp.~19--20]{P11}.
+In local algebraic coordinates at a normal crossings boundary
+\(x_1\cdots x_b=0\), choose polydisks and open angular sectors
+semialgebraic over the real algebraic numbers, with logarithms
+continuing to slightly larger domains. Use flat lattice bases and
+algebraic frames of the canonical extensions. In a closed affine
+embedding of the algebraic chart include the inverses of boundary
+equations and of all frame matrices. Regular compactification
+coordinates are bounded on the sector. Thus the moderate bounds
+also control approach to the boundary.
+
+Write a frame point as \((x,\sigma,w)\), with an invertible matrix
+from Betti to de Rham in each slot, including Tate in its own slot,
+and a standard number of optional free coordinates \(w\). The
+graph condition \(\sigma=c(x)\) leaves \(w\) free. Set
+\begin{equation}\label{eq:form}
+ \Phi(x,\sigma,w)=c(x)^{-1}\sigma,\qquad
+ \Omega=\Phi^{-1}d\Phi=\sigma^{-1}\nabla\sigma .
+\end{equation}
+Indeed, writing \(\nabla=d+A\) columnwise gives \(dc=-Ac\).
+In particular \(\Omega\) is algebraic over \(k\), although \(\Phi\)
+is analytic. In a marking, the generic group \(M_X\) on an irreducible
+base \(X\) is determined by the rational tensors Hodge throughout
+the marked smooth locus, allowing Tate as below. In \(\UU\) this
+definition is internal. The resulting group can be nonstandard.
+
+\medskip
+\noindent\hypertarget{hp11}{\textbf{(H-P11)}}\quad
+\textbf{Finite-Precision Period Submersion Hypothesis.}
+\emph{For the fixed data just specified in \(\UU\), at any positive
+infinite scale \(u\) and any standard \(g\ge0\), assume both assertions
+below.}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \textit{Small comparison.}
+For a low irreducible \(X\subset S\), mark at any smooth point
+in a sector. In every fixed construction using finite sums, tensor
+products and Tate twists of either sign, the generic Hodge vectors
+on \(X\) admit a rational basis with absolute numerators and
+denominators at most \(u^{o(1)}\). For any generic Hodge vector
+whose absolute numerators and denominators are at most \(u^{O(1)}\),
+its comparison image, continued along the smooth locus, is a low
+rational section over a low dense open of \(X\). In particular
+\(M_X\) has low equations and the comparison torsor \(cM_X\) is low
+over a low dense open of \(X\).
+\item \textit{Lifting and submersion.}
+For every moderate graph tuple \(p=(x,c(x),w)\), let \(Y\) and
+\(X\) be the residue low loci of \(p\) and \(x\), respectively.
+At \emph{every} representative \(q\) of the residue of \(p\) with
+gap, the germ of \(\Phi|_Y\) maps into \(M_X\) and is submersive
+onto it. In particular
+\begin{equation}\label{eq:submersion}
+                    \Omega_q(T_qY)=\Lie(M_X)_{\st{\C}} .
+\end{equation}
+Continue the marking to the base of \(q\) in a slightly larger
+sector. \emph{There exists a representative with gap on the graph
+itself.}
+\end{enumerate}
+
+\begin{remark}
+This is precisely the part in \(\UU\) of OpenAI's
+\emph{Effective Zilber--Pink for mixed Shimura varieties},
+Theorem~7.6(i)--(ii), pp.~33--34, equations (7.2)--(7.3)
+\cite{P11}. Corollary~\ref{cor:input} records the implication.
+The additional standard-data conditions of Section~7.3 there for
+a realization \(\mathcal R\) of a finite theory play no role. We
+use no transfer to \(\mathcal R\). The choice \(u=\max(B,H)\) in
+Section~8.1 there concerns an application to optimal subvarieties.
+There is no such restriction in Theorem~7.6.
+\end{remark}
+
+\subsection{Where arithmetic enters}
+
+We record the scope of the rank assertion to make explicit what
+the hypothesis imports. In \cite[Section~15, pp.~133--141]{P11},
+after stabilizing the dyadic lattice, geometric level makes the
+residual action modulo \(4\) factor through the number field.
+A finite extension kills that action and contains \(\ii\).
+Theorem~15.3 there compares the arithmetic closure with the generic
+group. It supplies no differential rank by itself. Propositions~15.4
+and~15.6 and Theorem~15.5 enter the proof of clause~(i).
+
+The rank argument of \cite[Section~16, pp.~141--151]{P11} starts at
+a gap representative on \(Y\). Negligibility of \(\Phi-1\), including
+exact vanishing, permits a jet scale \(k_{\rm jet}=u^{\kappa+o(1)}\)
+with \(\kappa>g\) sufficiently close to \(g\). Suppose the rank on
+the smooth sheet is \(r_0<h=\dim M_X\). Let \(Q\) be the quotient
+of polynomials of degree at most \(d_0\) by those vanishing on
+\(M_X\), and put \(q_0=\dim Q\). Algebraic independence of \(h\)
+coordinates gives \(q_0\ge\binom{d_0+h}{h}\). For a point \(b\) of
+the sheet let \(F_Q^j\) impose vanishing to order at least \(j\)
+after substitution of \(\Phi(\cdot)^{-1}\Phi(b)\).
+Jets of order \(<j\) on the smooth image impose at most
+\(\binom{j+r_0-1}{r_0}\) conditions, including for \(r_0=0\).
+Summing these bounds through \(n\) gives at most
+\(\binom{n+r_0}{r_0+1}\le\binom{n+h-1}{h}\). In the notation of
+\cite[Section~16.3, equations (16.3)--(16.7)]{P11} this accounts
+for the left inequality in
+\begin{equation}\label{eq:jets}
+ n-\frac{\binom{n+h-1}{h}}{\binom{d_0+h}{h}}
+     \ \le\ \frac1{q_0}\sum_{j=1}^{n}\dim F_Q^j
+     \ \le\ 4Cd_0/\lambda .
+\end{equation}
+The right inequality is the arithmetic step, using Lemma~16.1 there
+and the realization of the jets in Sections~16.4--16.6. For an integer
+\(A>4C/\lambda\), take \(n=Ad_0\). The ratio of binomials is
+\(\prod_{i=0}^{h-1}(Ad_0+i)/(d_0+1+i)\le A^h\).
+This contradicts \eqref{eq:jets} for large standard \(d_0\).
+Both degree and truncation are standard choices within the
+infinite-scale argument. The conclusion on p.~151 refers back to
+Lemma~7.7 for lifting. This count alone gives no arithmetic upper
+bound for ordinary jets on \(W\). We assume the stated comparison
+theorem in \(\UU\), including lifting, throughout the deductions
+that invoke \HP.
+
+
+\section{From residue loci to ordinary points}\label{sec:bridge}
+
+The proof has two parts. The analytic fiber supplies its monodromy
+directions by functional transcendence. To recover the quotient by
+monodromy it suffices to find the Hodge group of one suitable fiber.
+We give both a direct lifting argument and an argument by isolated
+slices. The latter will also keep track of specified coordinates.
+
+\begin{lemma}[The horizontal intersection]\label{lem:leaf}
+In Theorem~\ref{th:P}, put \(\delta=\dim B\). The germ is smooth.
+On a sufficiently small connected representative of \(B\) the spaces
+\(A_b=\Omega_b(T_bW)\) are the same subspace, of dimension
+\(\dim W-\delta\). On level, let \(S_0\) and \(Z\) be the complex
+Zariski closures of the projection of this representative and of the
+representative itself. On an open piece above \(S_0^{\sm}\) and in
+\(Z^{\sm}\),
+\begin{equation}\label{eq:mono}
+                   \Omega_b(T_bZ)=\frn ,
+\end{equation}
+where \(N\) is algebraic monodromy on \(S_0^{\sm}\) in the continued
+marking and \(\frn=\Lie(N)_{\C}\).
+\end{lemma}
+
+\begin{proof}
+Smoothness of \(W\) and maximal rank of the algebraic form on its
+smooth locus hold on a nonempty \(k\)-open, which contains \(a\).
+By \eqref{eq:form}, \(d\Phi|_{TW}\) has constant rank there locally.
+In coordinates given by the holomorphic constant rank theorem
+\(\Phi|_W\) is a projection followed by a linear inclusion. Its fiber
+at \(1\) is \(B\). At every point of a sufficiently small ball in
+this fiber the image of the differential is the tangent to the
+\emph{same} image germ at \(1\). Left translation does nothing at
+\(1\). This proves the assertion about the spaces, including their
+dimension.
+
+By the identity principle both closures are irreducible and every
+nonempty open subball gives the same closures. Hence the indicated
+smooth loci meet the ball on a nonempty open piece. Over
+\(S_0^{\sm}\) the restriction is an admissible graded-polarizable
+integral mixed variation, using the lattice. Regular singular
+comparison identifies its algebraic connection with the canonical
+algebraization. We apply Bakker--Tsimerman
+\cite[Theorem~1.3 and Lemma~2.7]{BT} in the bundle of comparison
+frames. Their transport goes back to a reference fiber. Inverting the
+frame and identifying the reference spaces by comparison changes to
+our convention. In this convention the algebraic period torsor is
+locally \(c(x)N_{\C}\) on level. It contains \(Z\) over the smooth
+base by closure, so \(\Phi\) on that part of \(Z\) takes values in
+\(N_{\C}\).
+
+Locally \(B\subset Z\subset W_{\C}\), hence the graph intersection
+with \(Z\) is exactly the given fiber germ. The analytic component
+continuing this germ on the marking cover has dimension \(\delta\)
+and projects Zariski densely to \(S_0^{\sm}\). Its projection cannot
+lie in a proper weak Mumford--Tate subvariety. The cited theorem
+therefore gives \(\dim Z-\delta\ge\dim N\). On \(T_bZ\) the kernel
+of \(\Omega_b\) lies in \(T_bB\), and the image lies in \(\frn\).
+This proves \eqref{eq:mono}, also for a point or trivial monodromy.
+The frame theorem is essential here. A bound in terms of a flag
+orbit could lose the entire dimension of its stabilizer.
+\end{proof}
+
+\begin{lemma}[The mixed fixed quotient]\label{lem:fixed}
+Let \(M\) be the generic group on \(S_0^{\sm}\), on level. For every
+point \(t\) there in compatible markings,
+\begin{equation}\label{eq:fixed}
+        N\triangleleft M,\qquad
+        \frm=\frn+\mt(V_t),\qquad \frm=\Lie(M)_{\C}.
+\end{equation}
+At a limit of the marked piece, including the original point \(s\),
+the fiber group is contained in \(M\).
+\end{lemma}
+
+\begin{proof}
+We recall the fixed-part argument, cf.\
+\cite[Sections~4--5, Theorem~1]{Andre}, \cite[Theorem~2.6]{BT}
+and \cite[Lemma~6.3, pp.~18--19]{P11}.
+For an admissible graded-polarizable variation on a smooth complex
+algebraic base \(T\), invariant sections form a constant \emph{mixed}
+subvariation. Indeed, for \(a_T:T\to\mathrm{pt}\), use mixed Hodge
+modules \cite{Saito} and undo the smooth perverse shift so that the
+underlying variation is in ordinary sheaf degree zero. Then
+\(H^0Ra_{T*}\) gives a mixed Hodge structure on the invariant sections.
+Negative ordinary cohomology vanishes, so truncation gives a map from
+this degree-zero object into the derived direct image. By adjunction
+one obtains the evaluation map from the associated constant object
+to the variation. Its underlying map is the injection of invariant
+sections, hence it is injective on each fiber as a map of mixed Hodge
+structures. This applies also to tensor constructions and duals.
+
+On level, the eigenvalues of an integral monodromy matrix belong to
+\(1+4\mathcal O\) in a dyadic splitting field. Indeed its difference
+from the identity is four times an integral matrix. The dyadic
+logarithm is injective on this group, so the eigenvalues generate
+a torsion-free subgroup. The character description of the semisimple
+part of the closure of a cyclic group and Jordan decomposition now
+give connected cyclic closures (the unipotent part is connected).
+They generate a connected algebraic closure \(N\).
+
+In a tensor construction the space of generic Hodge vectors is
+monodromy invariant and injects into weight zero on passage to
+\(\Gr^W_0\). A morphism from the unit with image of strictly negative
+weight vanishes by strictness. The polarization on the graded piece
+induces a positive form on the Hodge vectors. Preservation of this
+form and of the lattice gives a finite action, trivial by connectedness
+of \(N\).
+
+Here are details of tensor detection. Adjoin Tate for this argument.
+For a rational algebraic subgroup of the block general linear group,
+take its equations in polynomial functions on the block matrices
+through a degree defining the subgroup in the invertible locus.
+The stabilizer of this space under right translation is the subgroup
+itself, as one sees by evaluation at the identity. Its top exterior
+power gives a rational line with the same stabilizer. The polynomial
+spaces embed, by symmetrization in characteristic zero, in finite
+sums of positive tensor powers of the defining spaces, and exterior
+powers embed by alternation. A line stable under a Mumford--Tate group
+is a Hodge subobject of type \((p,p)\) and becomes a Hodge vector
+after twisting by \(\Q(p)\). Applied to \(M\) this proves \(N\subset M\).
+
+Now choose a detecting line for \(N\). Its rational lattice is
+preserved by monodromy, which therefore acts by signs, necessarily
+trivially. Thus the line belongs to the invariant space \(C\) of its
+ambient construction. By the mixed fixed-part theorem \(C\) is
+constant, and by taking a very general fiber it is \(M\)-stable.
+The kernel of \(M\to\GL(C)\) contains \(N\) and fixes the line, so
+equals \(N\). The image is \(\MT(C)\) by Tannakian duality.
+Every fiber group is contained in \(M\) by specialization of generic
+Hodge tensors and has the same image \(\MT(C)\), since the subobject
+is constant. Surjections of algebraic groups in characteristic zero
+induce surjections on Lie algebras. This proves \eqref{eq:fixed},
+projecting away an auxiliary Tate summand if needed. The argument
+requires no splitting of the unipotent radical.
+
+Finally, pull a generic rational Hodge tensor back to the original
+ball in \(B\) in one marking. The weight condition is flat and the
+filtration condition is holomorphic. Both hold on a nonempty open
+piece, hence on the ball by continuation. Tensor detection gives the
+inclusion at \(s\) even if \(s\) is singular on \(S_0\).
+\end{proof}
+
+\begin{lemma}[Lifting a marked germ]\label{lem:lift}
+Assume \HP\textup{(ii)}, with level and Tate. Fix an ordinary point
+\(b=(t,c(t))\) of the piece of Lemma~\ref{lem:leaf} in a marked
+sector. At any positive infinite scale there is a graph point
+\(q=(y,\st{c}(y))\) infinitesimally close to \(b\) such that
+\begin{equation}\label{eq:lift}
+\begin{gathered}
+ q\in\st{B},\qquad \st{\frn}\subseteq\st{A}_b,\\
+ \mt_{\mathrm{int}}(V_y)\ \subseteq\
+ \Lie(M_X)_{\st{\C}}=\Omega_q(T_qY)\ \subseteq\ \st{A}_b .
+\end{gathered}
+\end{equation}
+Here \(B\) denotes the chosen local representative, and \(Y,X\)
+are the residue low loci of \(\st{b},\st{t}\), respectively.
+\end{lemma}
+
+\begin{proof}
+We can take \(g=0\) and, for example, the class of the positive
+integers as scale. The constant sequence at \(b\) is moderate,
+including all inverses. The last sentence of clause~(ii) gives
+a representative with gap on the graph. Negligibility implies
+infinitesimal distance, so the continuation agrees with the enlarged
+original determination on a small ordinary neighborhood.
+The finite \(k\)-equations of \(W\) are low. They have negligible
+values at \(q\), hence vanish there by gap. Minimality gives
+\(Y\subseteq\st{W}\). The ordinary open conditions at \(b\) persist
+at \(q\), and the local description of the graph intersection
+transfers, giving \(q\in\st{B}\).
+
+A subtuple inherits gap, so \(y\) belongs to \(X\) and is smooth
+there by low genericity. Specialization of generic Hodge tensors on
+\(X\) gives the first inclusion on the second line of
+\eqref{eq:lift}. More explicitly, for an ordinary irreducible
+subvariety a flat tensor Hodge on its marked smooth locus remains
+Hodge at every marked limit in the chart by closedness of the
+filtration condition. Transfer this assertion with the algebraic
+subvariety as a variable. The equality follows from
+\eqref{eq:submersion}. The last inclusion follows by taking tangents
+to \(Y\subseteq\st{W}\) and transferring the constancy of the image
+on the ball from Lemma~\ref{lem:leaf}. Equation~\eqref{eq:mono}
+gives the other inclusion. No gap property of \(\st{b}\) was assumed.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:P}]
+Shrink the piece at \(b\) so its projection stays in \(S_0^{\sm}\)
+in the chosen marking. Transfer \eqref{eq:fixed} for this ordinary
+base and this piece to \(y\). The two subspaces
+\(\st{\frn}\) and \(\mt_{\mathrm{int}}(V_y)\) in \eqref{eq:lift}
+sum to \(\st{\frm}\). Hence \(\st{\frm}\subseteq\st{A}_b\), giving
+\(\frm\subseteq A_b=A_a\). Lemma~\ref{lem:fixed} at \(s\) proves
+the desired inclusion on level with Tate. This uses neither an
+identification of \(M_X\) with \(M\) nor a limit of dimensions
+of varying rational groups.
+
+A connected finite \'etale level cover exists over \(k\) by finite
+modulo-\(4\) monodromy, Riemann existence and invariance of geometric
+finite \'etale covers under algebraically closed extension in
+characteristic zero. Pull back, choose a lift and adjoin Tate before
+forming the loci. The locus upstairs maps into the original locus,
+so its tangent maps into \(T_aW\). Pullback of the connection and
+block projection recover the original form. The enlarged fiber group
+surjects onto the original one. The inclusion thus descends even if
+adjoining Tate increased the field. Algebraic frame changes preserve
+\eqref{eq:form}, and a change of rational flat basis conjugates the
+inclusion. The dimension identity follows downstairs from
+Lemma~\ref{lem:leaf} and \(\dim W=\trdeg_k k(s,c(s))\).
+\end{proof}
+
+
+\begin{lemma}[Isolated slices and fixed coordinates]\label{lem:slice}
+Assume \HP\textup{(ii)}, with level and Tate. Suppose some blocks
+\(V_F\) are pulled back by a \(k\)-morphism \(f\) to a smooth
+parameter space, and \(f\) is constant with value \(d\) on the
+projection of the local ball \(B\). For \(T=\Loc_k(d)\), in
+compatible markings,
+\begin{equation}\label{eq:slice}
+                \pr_F A_a\ \supseteq\ \Lie(M_T(V_F))_{\C}.
+\end{equation}
+On the right we use the system on the target and the generic group
+on \(T^{\sm}\). Constant systems from a point are allowed.
+\end{lemma}
+
+\begin{proof}
+Choose \(\delta\) affine coordinates with independent restrictions
+to \(T_bB\). Their map on \(B\) is locally biholomorphic. Lift a
+nearby tuple of values in the dense set \(k^\delta\) to
+\(b'=(t',c(t'))\) in the ball. For \(\delta=0\) take \(b'=b\).
+The slice of \(W\) by these values meets the marked graph in the
+isolated local point \(b'\). Apply clause~(ii) at the constant
+sequence \(b'\). Gap forces the graph representative to satisfy
+all the slice equations. Transfer of isolation in an ordinary
+neighborhood forces the representative to be \emph{equal} to
+\(\st{b}'\).
+
+For any ordinary tuple \(v\), the exact low locus of \(\st{v}\)
+is \(\st{\Loc}_k(v)\), where the star enlarges the entire ordinary
+locus. Indeed this locus has a finite low presentation. The assertion
+that every polynomial over \(k\) vanishing at \(v\) vanishes on its
+locus quantifies over all finite polynomial codes. Transfer therefore
+includes polynomials of nonstandard degree over the internal algebraic
+numbers. For locally closed charts one can equally transfer the
+assertion for relatively closed sets described by finite Boolean
+formulas over \(k\). Only exact zeros are involved in this argument.
+Neither the cut defining low data nor the predicate of negligibility
+is transferred.
+
+Since \(\st{b}'\) has gap, this observation now identifies the
+\emph{residue} locus of \(\st{t}'\) with the enlargement of
+\(\Loc_k(t')\). Apply \eqref{eq:submersion} and tangent inclusion
+in \(\st{W}\), then return to ordinary spaces. We obtain
+\begin{equation}\label{eq:isolated}
+       A_a=A_{b'}\supseteq\Lie(M_{\Loc_k(t')})_{\C}.
+\end{equation}
+The base locus \(\Loc_k(t')\) maps dominantly to \(T\), since
+\(f(t')=d\). The points are smooth on their respective \(k\)-loci.
+Generic groups project surjectively onto the groups of summands
+and are unchanged under dominant pullback. Indeed, by generic
+smoothness, a flat tensor Hodge on the pullback is Hodge on an
+analytic open of the target and then on its marked cover by
+continuation. The converse follows by pullback. The markings can
+be taken in one target chart. This proves \eqref{eq:slice}.
+\end{proof}
+
+There are two useful consequences. First, in Lemma~\ref{lem:lift}
+one also has \(f(y)=\st{d}\) \emph{exactly}, by transfer on the ball.
+By the exact-locus argument and low projection, the closure of the
+image of \(X\) is \(\st{T}\). Infinitesimal proximity alone would
+not suffice. Second, choosing the slice on the smooth piece of
+Lemma~\ref{lem:leaf} gives an alternative proof of
+Theorem~\ref{th:P}. Ordinary specialization and \eqref{eq:isolated}
+give \(\mt(V_{t'})\subseteq A_a\), while \eqref{eq:mono} gives
+\(\frn\subseteq A_{b'}=A_a\). Use \eqref{eq:fixed} at \(t'\) and
+then specialize at \(s\). This argument uses only the representative
+and submersion assertions of clause~(ii) and ordinary fixed parts.
+
+\begin{cor}[Fixed systems]\label{cor:fixed}
+Assume \HP. For a PG triple \(C\) over a point, write \(M_C=\MT(C)\).
+Then
+\begin{equation}\label{eq:coset}
+       \trdeg_k k(c_C)=\dim M_C,\qquad
+       \Loc_k(c_C)_{\C}=c_C M_{C,\C}.
+\end{equation}
+\end{cor}
+
+\begin{proof}
+First include Tate. The lower bound is \eqref{eq:P}. Choose a finite
+list of ordinary rational Hodge vectors detecting \(M_C\) as in
+Lemma~\ref{lem:fixed}. Clause~(i) on a point gives internally
+algebraic de Rham coordinates for their comparison images.
+Algebraicity of these fixed images transfers back. Thus the equations
+carrying the vectors to their images cut out the coset over \(k\).
+It contains the locus and has dimension \(\dim M_C\).
+
+For connectedness, Deligne's functorial tensor splitting gives a
+cocharacter acting by \(t^a\) on \(I^{a,b}\), with image in the
+identity component. Any representation factoring through the finite
+component group has only first indices zero and hence, by Hodge
+symmetry on the weight gradeds, only type \((0,0)\). It is a sum of
+units. This proves connectedness, as in \cite[Lemma~6.1]{P11}.
+Equality follows by dimension and irreducibility. The tangent image
+under \eqref{eq:form} is \(\Lie(M_C)_{\C}\).
+
+If Tate was added, the closure of the projection of the joint
+locus is the locus of the retained coordinates by elimination.
+The projection of the coset is already the full coset of the projected
+group by tensor functoriality. Thus \eqref{eq:coset} survives
+forgetting Tate.
+\end{proof}
+
+\section{Geometric presentations and classical coefficients}\label{sec:geom}
+
+The generators in Section~\ref{sec:input} use absolute cohomology
+in the top affine degree. Logarithms, on the other hand, are naturally
+periods of pairs. We pass from a pair to an absolute summand by
+adding one multiplicative coordinate for each component of the
+boundary.
+
+\begin{lemma}[Relative cohomology]\label{lem:pair}
+On a smooth spread over \(k\), the cohomology \(H^a(X,D)\) of a
+smooth quasi-projective family relative to a strict normal crossings
+divisor has a PG presentation with unit anchors after restriction
+to a dense open. The same holds relative to disjoint marked
+sections in positive relative dimension.
+\end{lemma}
+
+\begin{proof}
+For sections, blow up their disjoint union and use its reduced
+inverse image. This is a smooth divisor, also in codimension one.
+Pullback identifies relative cohomology. Indeed the relative complex
+is extension by zero of the constant sheaf off the closed set.
+Proper base change identifies the pushforward of the corresponding
+complex upstairs, by checking stalks on and off the closed set.
+
+Write \(D=\bigcup_{i=1}^b D_i\) and let \(s_i\) be the canonical
+section of \(\mathcal O(D_i)\). Over \(X\) form \(R\) by
+\[
+       u_i v_i=s_i,\qquad u_i\in\mathbb A^1,\quad v_i\in\mathcal O(D_i).
+\]
+It is quasi-projective and smooth. Only the rows with \(u_i=v_i=0\)
+need base derivatives, and those are independent by normal crossings.
+Let \(R_D\) be the inverse image of \(D\) and \(R^\circ\) the open
+where every \(u_i\ne0\). Resetting one pair to \((1,s_i)\) gives
+commuting retractions \(e_i\). Set \(\epsilon=\prod_i(1-e_i^*)\).
+There are isomorphisms
+\begin{equation}\label{eq:susp}
+\begin{aligned}
+ \epsilon H^{a+b}(R)&\ \longleftarrow\ \epsilon H^{a+b}(R,R_D)\\
+ &\ \longrightarrow\ \epsilon H^{a+b}(R^\circ,R^\circ\cap R_D)
+                  \ \simeq\ H^a(X,D)(-b).
+\end{aligned}
+\end{equation}
+
+On each nonempty intersection in the closed cover of \(R_D\) by
+the inverse images of the \(D_i\), one corresponding factor
+\(uv=0\) contracts first to zero and then to \((1,0)\).
+The associated reset acts as the identity on cohomology. The
+closed-cover spectral sequence and the idempotent give
+\(\epsilon H^*(R_D)=0\), proving invertibility of the left arrow.
+
+For the right arrow compare relative direct images over small
+polydisks of \(X\). Off \(D\) the spaces coincide. At a boundary
+point take the vanishing \(s_i\) as coordinates in local
+trivializations. Scale those coordinates by \(t^2\) and their
+pairs by \(t\), from \(t=1\) to \(0\). Keep the other \(u_i\)
+fixed and solve for \(v_i\). On \(R^\circ\) use the same base
+contraction but keep \emph{all} \(u_i\) fixed and solve for \(v_i\).
+Each homotopy preserves the corresponding pair and ends in its
+boundary. Thus both relative direct images have zero stalks there.
+Finally \(R^\circ=X\times\Gm^b\) and the projector selects \(H^1\)
+on every multiplicative factor by K\"unneth. This proves
+\eqref{eq:susp}. Compare the suspension for an affine path pair
+in \cite[Lemma~3.3, pp.~9--10]{P06} and the line bundle construction
+in \cite[Section~8.1]{LL}.
+
+Put \(d=a+b\). Replace \(R\) by a Jouanolou affine-space bundle
+with affine total space \cite{Jouanolou}. Pullback preserves cohomology
+by local triviality. In dimension \(m>d\), restriction to a general
+affine hyperplane section is injective on \(H^d\) by affine weak
+Lefschetz \cite[Theorem~1.1.3(ii)]{HL}. Iterate to dimension \(d\).
+If the starting dimension is smaller than \(d\), the group vanishes
+by affine vanishing. These choices can be made on the generic fiber
+over its infinite field, or after finite extension followed by
+shrinking to an \'etale cover. Resolve the boundary on the generic
+fiber in characteristic zero and spread out to obtain smooth
+projective compactifications with relative normal crossings boundary.
+Compare \cite[p.~25]{P11}.
+
+We spell out compatibility. Take the shifted cone of restriction
+for relative cohomology. On a common smooth open the finite diagrams
+carry the geometric admissible variations, regular singular filtered
+Gauss--Manin bundles and lisse rational dyadic direct images. This
+uses the normal crossings compactifications, cohomological descent
+on the boundary, geometric mixed Hodge theory
+\cite{DeligneII,DeligneIII,Saito}, generic base change and
+Betti--\'etale comparison \cite{SGA}. The diagrams spread over
+a number field. All arrows used are induced by algebraic maps of
+pairs, products and projectors. The homotopies only establish ranks
+on Betti fibers. Comparison gives the same ranks in the other
+realizations, functoriality gives horizontal and arithmetic maps,
+and strictness handles the filtrations on images and inverse
+isomorphisms. Use saturated intersections and torsion-free quotients
+for lattices. Twisting back by \(b\) gives precisely a subquotient
+as required in the PG definition.
+\end{proof}
+
+
+\subsection{Finite sets of coefficients}
+
+By the comparison of definitions of periods
+\cite[Chapters~9 and~11]{HMS}, every finite list of classical periods
+is represented by entries or linear combinations of periods of such
+pairs over \(k\). Conversely these integrals are classical periods,
+and the fraction field allows Tate inverses. Applying
+Lemma~\ref{lem:pair} to the pairs in numerators and denominators
+shows that every finite subset of \(\PP\) lies in some
+\(k(c_C)\subset\PP\) for a fixed PG sum \(C\) containing Tate.
+Only the pairs themselves need enter this field. The auxiliary
+varieties giving their presentations can be omitted.
+
+\subsection{The two moving systems}
+
+On \(U=\mathbb A^1\setminus\{0,1728\}\) with coordinate \(J\) take
+the smooth projective completion of
+\begin{equation}\label{eq:model}
+ y^2=4x^3-g_2x-g_3,\qquad v=\frac{J}{J-1728},\qquad g_2=3v,\quad g_3=v .
+\end{equation}
+The discriminant is \(27v^2(v-1)\ne0\) and the invariant is \(J\).
+Removing the origin preserves \(H^1\) by the residue sequence, so
+this block has an affine top-degree presentation.
+
+For a Kummer parameter \(y\ne0,1\) use
+\(H^1(\Gm,\{1,y\})\). With forms as rows and a loop and a path as
+columns the integral pairing is
+\begin{equation}\label{eq:kum}
+             P=\begin{pmatrix}\theta&z\\0&1\end{pmatrix},
+             \qquad e^z=y.
+\end{equation}
+The forms are \(dt/t\) and the endpoint class, represented on the
+fiber by \(d((t-1)/(y-1))\). Analytically \(dz=dy/y\) on a branch.
+Loop corrections realize every logarithm. The suspension here
+uses \(u_1v_1=t-1,\ u_2v_2=t-y\).
+We use cohomological triples, so the comparison in these bases is
+\(P^{-t}\), the inverse transpose. Inversion, transposition and
+duality preserve the generated field.
+
+Pull back the systems to the product and take their direct sum.
+These charts carry the PG systems themselves. On a general spread
+we shall work at the generic complex point of a field of definition.
+Level and other finite \'etale refinements add only algebraic
+coordinates and identify the local branches near a lift.
+
+\section{Joint rank over fixed periods}\label{sec:joint}
+
+A transcendental invariant rules out isogenies to elliptic curves
+over \(k\). This observation says little about common Hodge quotients
+with an arbitrary fixed mixed realization. Our argument uses
+monodromy on two bases where that realization is geometrically
+constant.
+
+\begin{lemma}[Geometric monodromy]\label{lem:geom}
+Let \(T\) be a smooth irreducible complex algebraic base with the
+elliptic and Kummer systems above, possibly pulled back to level.
+Suppose \(a\) modular invariants are nonconstant with pairwise
+generically nonisogenous curves, and \(b\) invertible functions are
+multiplicatively independent modulo \(\C^\times\). The connected
+algebraic monodromy on these blocks is
+\begin{equation}\label{eq:product}
+                       \SL_2^a\times\Ga^b .
+\end{equation}
+Additional constant blocks have trivial geometric action.
+\end{lemma}
+
+\begin{proof}
+For one elliptic block pass to full level at least three. Its
+classifying map to the connected modular curve is dominant by
+nonconstancy. A dominant map induces finite-index image on the
+fundamental group of a smooth target. Indeed a closed point of the
+generic fiber gives a generically finite multisection. Restrict to
+a finite \'etale open and use surjectivity on fundamental groups
+from a nonempty Zariski open of a smooth complex variety. The modular
+group contains powers of both opposite unipotents, whose closures
+generate \(\SL_2\). The intersection pairing gives the reverse
+containment.
+
+At a very general point the curves are non-CM and pairwise
+nonisogenous by countability of singular moduli and the modular
+polynomial tests. The Lie algebra of the derived group of their
+joint pure Mumford--Tate group is \(\slt^a\). To see this, each
+projection is onto \(\slt\). A proper connected reductive Hodge
+group inside \(\SL_2\) would be a torus and give extra endomorphisms.
+A semisimple subdirect algebra of the product is a sum of diagonals,
+since each simple ideal projects trivially or isomorphically to
+each simple target and distinct ideals commute. A diagonal would
+identify two standard modules over \(\C\) by uniqueness of the
+two-dimensional irreducible representation. The invariant Hom
+space is given by rational linear equations, so it would contain a
+nonzero rational map. The connected center acts by scalars and the
+determinants agree by the common Tate pairing. The ratio of the
+scalars thus has square one and is trivial on the connected center.
+The map is a rational Hodge map, giving an isogeny up to rational
+multiple by the complex torus description. This is excluded.
+Normality in Lemma~\ref{lem:fixed}, applied on level to the pure sum,
+now makes the monodromy Lie algebra an ideal in \(\slt^a\) with
+every projection onto. It is the full product.
+
+Take a smooth projective compactification with normal crossings
+boundary. Loops about its components translate the logarithms by
+\(\theta\) times the rows of orders of the invertible functions.
+These rows span \(\Q^b\). An integral column annihilating them
+would give a Laurent monomial of divisor zero on a normal projective
+variety, hence a constant. Each nonzero row gives a full additive
+line in the connected closure. Finally the brackets in a subdirect
+Lie algebra of a perfect algebra and an abelian one give the full
+perfect summand. Surjectivity then gives the abelian summand as well.
+This proves \eqref{eq:product}.
+\end{proof}
+
+
+\begin{prop}[Finite constants]\label{pr:finite}
+Assume \HP. Take \(n\) pairwise nonisogenous elliptic inputs with
+transcendental invariants and \(m\) logarithms independent modulo
+\(L\). Let \(C\) be any fixed PG system over a point containing
+Tate. Write \(D_{\mathrm{per}}\) for the base coordinates, marked
+elliptic integral matrices and pairs \((z_a,y_a)\) of the product
+of Section~\ref{sec:geom}. For \(W,B\) formed with \(C\) included,
+\begin{equation}\label{eq:finite}
+ \dim W=\trdeg_k k(c_C,D_{\mathrm{per}})
+        =\dim B+\dim M_C+3n+m .
+\end{equation}
+\end{prop}
+
+\begin{proof}
+Include a separate Tate copy if needed. To avoid an index conflict
+write \(a_0\) for the initial graph point and \(A=\Omega_{a_0}(T_{a_0}W)\).
+Let \(S_0\) be the complex Zariski closure of the projection of the
+ball \(B\). Suppose \(a\) modular coordinates are nonconstant
+on \(B\). The lattice of integral rows whose monomials in the
+\(y_a\)'s are constant there is saturated. Indeed a holomorphic
+map of the ball into a finite set is constant. Complete a basis of
+that lattice to a unimodular matrix, with its \(m-b\) basis rows
+last. Apply the same matrix to the logarithms by addition and to
+the endpoints by monomials. No new endpoint at \(a_0\) is algebraic
+by independence modulo \(L\).
+
+These changes identify the marked graph intersections locally.
+In fact \eqref{eq:kum} expresses the frame entries in \(\theta,z,y\)
+by matrix inversion and recovers those parameters with the base
+coordinates. Both changes are algebraic over \(k\), with the logarithm
+branches chosen by the exact indicated sums. They can be made
+before passing to level. On an \'etale chart the lifted locus is
+locally a sheet of the pulled-back locus by genericity, so its local
+intersection dimension is unchanged. One can also take fourth roots
+for Kummer level and use the same monomials on those roots. In the
+new coordinates the first \(b\) endpoints are multiplicatively
+independent modulo constants on \(S_0\).
+
+\smallskip
+\noindent\emph{Kernel.}
+Project \(A\) by \(\pr_F\) to \(C\) and to all the blocks constant
+on the ball. Those blocks have trivial geometric action on \(S_0\).
+By \eqref{eq:mono} and Lemma~\ref{lem:geom}, the kernel contains a
+space of dimension \(3a+b\). A modular polynomial relation on
+\(S_0\) would hold at the original tuple.
+
+\smallskip
+\noindent\emph{Image.}
+Let \(d\) be the remaining \(n-a\) modular and \(m-b\) endpoint
+coordinates, constant on \(B\), and \(T=\Loc_k(d)\).
+Each of these modular coordinates varies on \(T\), since a constant
+\(k\)-function on this geometrically irreducible \(k\)-variety
+takes its value in \(k\), by evaluation at a \(k\)-point. The same
+argument applies to every nontrivial monomial in those endpoints.
+No isogeny polynomial vanishes identically on \(T\). On its smooth
+locus, lifting to level if necessary, Lemma~\ref{lem:geom} therefore
+gives geometric monodromy of dimension \(3(n-a)+m-b\). This group
+lies in the generic group, acts trivially on \(C\), and the generic
+group projects onto \(M_C\). Thus Lemma~\ref{lem:slice} gives
+\[
+        \dim\pr_F A\ \ge\ \dim M_C+3(n-a)+m-b .
+\]
+Adding the kernel and image bounds for this one projection gives
+\(\dim A\ge\dim M_C+3n+m\).
+
+\smallskip
+\noindent\emph{Upper bound.}
+Project now to \(C\) alone. Its image lies in \(\Lie(M_C)_{\C}\)
+by \eqref{eq:coset}. In its kernel every elliptic discrepancy has
+trace zero. Indeed the equations intertwining the Betti and de Rham
+cup products with values in the appropriate Tate line are algebraic
+over \(k\) and hold on \(W\). Covariant differentiation gives the
+infinitesimal pairing condition because the pairings are horizontal
+and the Tate discrepancy is zero. Likewise the horizontal endpoint
+and loop maps make each Kummer discrepancy strictly triangular.
+There are at most three dimensions per elliptic block and one per
+Kummer block in the kernel. This gives equality for \(\dim A\).
+Lemma~\ref{lem:leaf} and the field description of the frames prove
+\eqref{eq:finite}.
+\end{proof}
+
+Subtracting \eqref{eq:coset} from \eqref{eq:finite} gives exactly
+\(3n+m+\dim B\) over \(k(c_C)\). The germ may depend on \(C\).
+For the passage to \(\PP\) choose a maximal algebraically independent
+subtuple of the finitely many generators over \(\PP\). For each
+remaining generator choose an equation over this subtuple and clear
+denominators. The coefficients involve only finitely many classical
+periods and so belong to a single \(k(c_C)\subset\PP\) by
+Section~\ref{sec:geom}. The same subtuple bounds the transcendence
+degree over that smaller field from above. Its size is therefore at
+least \(3n+m\). This proves the relative lower bound for the period
+coordinates without any uniform assertion about the germs.
+
+\section{Modular coordinates and absolute ranks}\label{sec:ell}
+
+\begin{lemma}[Change of coordinates]\label{lem:coords}
+For the model \eqref{eq:model} the fields generated over
+\(k(\theta,J)\) by the marked elliptic period matrix and by
+\((\tau,J,j',j'')\) have the same algebraic closure. For a CM class
+the listed representatives with nonzero invariant contribute one
+common parameter up to algebraic extension over \(k(\theta)\).
+A list confined to \(J=0\) contributes none.
+\end{lemma}
+
+\begin{proof}
+Write the full periods as \(\omega_1=\omega\), \(\omega_2=\tau\omega\),
+and the quasi-periods as \(\eta_i=\zeta(z+\omega_i)-\zeta(z)\).
+The two rows for \(dx/y,-x\,dx/y\) are the periods and quasi-periods
+since \(x=\wp(z)\), \(dx/y=dz\), \(\zeta'=-\wp\). In the positive
+orientation the normalizations are
+\begin{equation}\label{eq:leg}
+\begin{aligned}
+ \omega_2\eta_1-\omega\eta_2&=\theta,&
+ \omega\eta_1&=-\frac{\theta^2}{12}E_2,\\
+ g_2&=\frac{\theta^4 E_4}{12\omega^4},&
+ g_3&=-\frac{\theta^6 E_6}{216\omega^6}.
+\end{aligned}
+\end{equation}
+The first identity follows by integrating \(\zeta\) around a
+fundamental parallelogram and using its residue one. For the others,
+the lattice sums \(60G_4,140G_6\) for \(\Z+\tau\Z\) have constant
+terms \(120\zeta_{\R}(4),280\zeta_{\R}(6)\), with \(\zeta_{\R}\)
+the Riemann zeta function. The first quasi-period there is
+\(\pi^2 E_2/3\). Scaling gives \eqref{eq:leg}. We use normalized
+Eisenstein series as in \cite{Zagier}.
+
+Put \(A=E_4,\ H=E_6,\ U_2=E_2,\ R=H/A\) and
+\(\partial=\theta^{-1}d/d\tau\). Ramanujan's equations read
+\[
+ \partial U_2=(U_2^2-A)/12,\qquad
+ \partial A=(U_2 A-H)/3,\qquad \partial H=(U_2 H-A^2)/2 .
+\]
+Since \(J=1728A^3/(A^3-H^2)\) and
+\(\partial(A^3-H^2)=U_2(A^3-H^2)\), they yield
+\begin{equation}\label{eq:ram}
+\begin{aligned}
+ \partial J&=-JR,&
+ \partial R&=U_2R/6-A/2+R^2/3,\\
+ \partial^2J&=J(2R^2/3+A/2-U_2R/6).
+\end{aligned}
+\end{equation}
+For \(J\ne0,1728\) invert these equations to get
+\begin{equation}\label{eq:inverse}
+\begin{aligned}
+ R&=-j'/(\theta J),& A&=JR^2/(J-1728),\\
+ H&=AR,& U_2&=(4R^2+3A-6j''/(\theta^2J))/R .
+\end{aligned}
+\end{equation}
+Substitution of \eqref{eq:inverse} in \eqref{eq:leg} gives
+\(\omega^2=-\theta^2 Rg_2/(18g_3)\). A square root, \(\tau\),
+\eqref{eq:leg} and \(\eta_2=\tau\eta_1-\theta/\omega\) recover the
+full matrix. Conversely \eqref{eq:leg} and \eqref{eq:ram} give
+the derivatives in the period field with \(J,\theta\) adjoined.
+
+At \(J=1728\) choose an algebraic model with \(g_3=0\). Then
+\(H=0,\ A\ne0,\ j'=0\), and
+\(j''=\theta^2 JA/2=6Jg_2\omega^4/\theta^2\).
+At \(J=0\) the zero has order three and both derivatives vanish.
+Indeed \(E_6\) and \(E_4\) have simple zeros at the respective
+elliptic points and the discriminant never vanishes in \(\HH\).
+In particular when \(J\in k\) the analytic tuple lies in \(\PP\)
+itself, by the forward period formulas and the ratio of periods.
+
+
+For an algebraic CM model the period matrix lies in \(k(\theta,\omega)\).
+A nonreal multiplication acts semisimply over \(k\) on de Rham
+cohomology with eigenvalues \(\alpha\) on the holomorphic line and
+\(\bar\alpha\) on an eigenform \(-x\,dx/y+\lambda\,dx/y\),
+\(\lambda\in k\). Write \(\alpha\omega=m\omega+n\omega_2\) with
+\(n\ne0\). Comparing integrals and using
+\(\bar\alpha=m+n\bar\tau\) yields
+\[
+ \eta_2+\lambda\omega_2=\bar\tau(\eta_1+\lambda\omega),\qquad
+ \eta_1=-\lambda\omega+\frac{\theta}{(\tau-\bar\tau)\omega}.
+\]
+For \(J\ne0,1728\), substitution in \eqref{eq:ram} gives
+\(j',j''\in k(\omega^2/\theta)\), with
+\(j'=18J(g_3/g_2)\omega^2/\theta\). At \(1728\) the second derivative
+recovers the square of that parameter up to an algebraic factor.
+An isogeny between algebraic models pulls back a differential by
+an algebraic scalar and takes the lattice to one of finite index.
+Since \(\tau\) is quadratic, corresponding first periods thus differ
+by a nonzero algebraic factor. This proves the CM assertions.
+\end{proof}
+
+\begin{lemma}[Fixed elliptic and logarithmic groups]\label{lem:dimension}
+Let \(C\) consist of Tate, \(h\) pairwise nonisogenous non-CM
+elliptic curves over \(k\), one elliptic curve in each of \(c\)
+distinct CM isogeny classes, and \(\ell\) Kummer paths with algebraic
+endpoints and logarithms independent modulo \(\Q\theta\). Then
+\begin{equation}\label{eq:dim}
+                        \dim M_C=1+3h+c+\ell .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The pure quotient has derived dimension \(3h\) by the diagonal
+argument of Lemma~\ref{lem:geom}. The connected center acts by
+scalars on non-CM factors with determinant prescribed by the common
+Tate character or its inverse. The CM groups are the tori of the
+imaginary quadratic fields. Their joint group with Tate has one
+norm direction and one norm-one direction per distinct field.
+Indeed split each pair of coordinates in the rationalized
+cocharacter space into sum and difference. The Hodge cocharacter
+projects nontrivially to the common sum and to every difference.
+Over a common finite Galois splitting field the difference lines
+carry the distinct nontrivial quadratic characters, and the sum
+carries the trivial character. The character idempotents applied
+to the span of the conjugates recover every line. The fields
+distinguish the CM isogeny classes, since lattices spanning the
+same quadratic field up to homothety are commensurable. Projection
+onto the joint CM and Tate group is surjective and the kernel on
+the non-CM scalar part is finite by the determinants. This gives
+\(1+c\) central dimensions, also when \(c=0\).
+
+Use homological Kummer extensions of the unit by \(\Q(1)\).
+A rational linear combination splits as a Hodge structure exactly
+when the corresponding sum of logarithms lies in \(\Q\theta\).
+Indeed in \eqref{eq:kum} a rational lift can be changed by rational
+loops and is Hodge exactly when its logarithm coordinate is zero.
+The kernel on the pure quotient is a vector subgroup of the
+\(\ell\) translations. If proper it is annihilated by a nonzero
+rational row. The corresponding sum of extensions then factors
+through a reductive group and splits by semisimplicity, a
+contradiction. This proves \eqref{eq:dim} with all pure factors
+present.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:A}]
+An integral monomial in the endpoints belongs to \(k^\times\)
+exactly when the corresponding sum of logarithms belongs to \(L\).
+Algebraic closedness of \(k\) allows rational coefficients after
+clearing denominators. Choose a basis from the given logarithms
+modulo \(L\). Every logarithm of an algebraic number is a classical
+path period, including all loop choices. Over \(\PP\) the discarded
+logarithms are recovered from the retained ones and the discarded
+endpoints are algebraic over the resulting field with the retained
+endpoints. Choose one representative of each transcendental
+\(j\)-class. Such curves are non-CM and cannot be isogenous to
+an algebraic one by algebraicity of singular moduli and the modular
+polynomial. Proposition~\ref{pr:finite}, the finite coefficient
+argument following it and Lemma~\ref{lem:coords} give the first
+line of \eqref{eq:A}.
+
+For the absolute calculation include \(\theta\). First choose
+\(r-e\) logarithms forming a basis modulo \(\Q\theta\). The omitted
+terms are recovered up to algebraic extension, since rational
+multiples of \(\theta\) exponentiate to roots of unity. In the
+exponent lattice of this basis, the rows giving algebraic endpoints
+form a saturated sublattice. A unimodular change separates
+\(\ell=r-e-r_*\) such paths from the \(r_*\) moving ones. The fixed
+paths remain independent modulo \(\Q\theta\). Take for \(C\) these
+paths, Tate, the \(n_0-n_*\) fixed non-CM representatives and one
+representative with nonzero invariant in each of the \(c_*\) visible
+CM classes. Equations~\eqref{eq:finite} and \eqref{eq:dim} and
+Lemma~\ref{lem:coords} give in the reduced coordinates
+\begin{equation}\label{eq:absolute}
+ \dim W=\delta+1+3n_0+c_*+r-e,\qquad
+ \delta=\dim B,\quad 0\le\delta\le n_*+r_* .
+\end{equation}
+The upper bound on \(\delta\) follows by projection of the graph.
+The counts need not determine \(\delta\). For this sum of elliptic,
+Tate and Kummer blocks the fiber group has dimension
+\(1+3n_0+c_*+r-e\). Indeed the group computation of
+Lemma~\ref{lem:dimension} works over \(\C\) without algebraicity
+of the endpoints or invariants. Algebraic models were needed for
+the fixed period calculation.
+
+The lower bound for the original tuple follows by inclusion. In
+fact an extra non-CM representative adds no transcendence with Tate
+present. Its invariant is algebraic by a modular polynomial, and an
+isogeny over a finite algebraic extension of the model fields
+identifies rational cohomologies and de Rham realizations. Apply
+Lemma~\ref{lem:coords}, also for the CM case. This avoids
+differentiating a possibly singular modular correspondence.
+If \(e=1\), then \(\theta\in k(D)\). Otherwise deleting \(\theta\)
+costs at most one dimension. This proves the remaining lines of
+\eqref{eq:A}.
+
+
+For the example in Section~\ref{sec:intro}, Schneider's theorem gives
+transcendental \(j(\tau)\), and Gelfond--Schneider applied to
+\((-1)^{2\tau}\) with \(\log(-1)=\pi\ii\) gives transcendental
+\(e^{\theta\tau}\). The arguments \(\tau,\theta\tau\) belong to
+\(\PP\), leaving four outputs for a lower bound of four.
+
+For sharpness of the relative coefficients take algebraic \(\tau_i\)
+of distinct degrees greater than two, ensuring inequivalence, and
+rationally independent algebraic exponential arguments. The latter
+are independent modulo \(L\) by Hermite--Lindemann. There are just
+\(3n_*+r_*\) potentially transcendental outputs over \(\PP\).
+Fixed classes and logarithms may be appended. For absolute equality
+with Tate take algebraic non-CM invariants, visible CM classes and
+real logarithms of distinct primes, optionally appending \(\theta\).
+Then \(\delta=0\) in \eqref{eq:absolute}. Without Tate when \(e=0\),
+each fixed non-CM triple supplies at most three generators, each
+visible CM class at most one up to algebraic extension, and each
+prime logarithm at most one. If \(e=1\) retain the already present
+Tate coordinate. The moving algebraic arguments above give equality
+by the same generator count, with one further generator allowed
+when Tate is adjoined. Thus the bounds are sharp as minima.
+\end{proof}
+
+\section{The realization of a complex 1-motive}\label{sec:motive}
+
+For \(M=[u:\Z^d\to G]\), the naive pair consisting of \(G\)
+and the points \(0,u(e_1),\ldots,u(e_d)\) loses labels when two
+points coincide. If all images are zero, it loses the whole
+lattice quotient. We use the universal vector extension of the
+\emph{motive} to separate the endpoints. It is important to recover
+the mixed Hodge structure along with the field of periods.
+
+\begin{lemma}[A pair with labelled endpoints]\label{lem:realization}
+After a finite extension of the field of definition splitting the
+lattice and torus, the dual of the Betti realization of \(M\) is
+\(H^1(X,D)\) for a smooth quasi-projective \(X\) and a reduced set
+of \(d+1\) rational points. This identification respects the mixed
+Hodge structures. In suitable bases the cohomological comparison
+is the inverse transpose of the homological comparison. The
+identification is compatible with the dyadic realization and
+spreads on a smooth open.
+\end{lemma}
+
+\begin{proof}
+Let \(A\) and \(T_G\) denote the abelian quotient and torus of \(G\),
+with dimensions \(g\) and \(t\). Take the universal vector extension
+\[
+       [u^\natural:\Z^d\longrightarrow H]\longrightarrow
+       [u:\Z^d\longrightarrow G].
+\]
+By Deligne's realization construction
+\cite[Section~10.1]{DeligneIII}, \cite[Sections~8.1.3--8.1.4,
+Lemmas~8.9--8.10]{HW}, the vector kernel of \(H\to G\) has
+dimension \(g+d\) and \(u^\natural\) is injective. The latter also
+follows by mapping to split vector extensions with arbitrary
+additive lifts of the lattice. Put \(X=H\) and
+\(D=\{0,u^\natural(e_1),\ldots,u^\natural(e_d)\}\). The zero motive
+may be treated by the zero triple.
+
+\smallskip
+\noindent\emph{Integral comparison.}
+The relative boundary sequence is
+\begin{equation}\label{eq:relseq}
+ 0\longrightarrow H_1(H,\Z)\longrightarrow H_1(H,D;\Z)
+   \xrightarrow{\partial_D}\widetilde H_0(D,\Z)
+   \simeq\Z^d\longrightarrow0 ,
+\end{equation}
+where the last basis consists of each endpoint minus the origin.
+Integrating invariant forms along a relative cycle \(\gamma\) gives
+\(v\in\Lie(H)_{\C}\) with
+\(\exp_H(v)=u^\natural(\partial_D\gamma)\), by lifting paths to the
+additive universal cover and summing endpoint differences. On closed
+cycles this identifies \(H_1(H,\Z)\) with \(\ker\exp_H\).
+The two outer isomorphisms in the boundary and exponential
+sequences give
+\begin{equation}\label{eq:integral}
+ \begin{aligned}
+ H_1(H,D;\Z)&\simeq \Z^d\times_{H(\C)}\Lie(H)_{\C}\\
+             &\simeq \Z^d\times_{G(\C)}\Lie(G)_{\C}=T_{\Z}(M).
+ \end{aligned}
+\end{equation}
+The second map is bijective because the exponential on the vector
+kernel is an isomorphism, giving a unique correction to each lift.
+These are fiber products of groups. Only after complexification
+do we use the vector space comparison. Deligne's comparison is
+then projection to \(\Lie(H)_{\C}\). Each invariant one-form on
+\(H\) is closed and restricts to zero on \(D\), defining a relative
+de Rham class with zero endpoint cochain. Its pairing with the
+Betti basis is the indicated invertible comparison. Since both
+dimensions are \(2g+t+d\), a basis of invariant forms gives a
+basis of relative de Rham cohomology over the field of definition.
+
+\smallskip
+\noindent\emph{Weights and filtration.}
+On homology \(W_{-1}=H_1(G)\) by \eqref{eq:relseq} and the
+contractibility of the vector fibers. The torus gives
+\(W_{-2}=H_1(T_G)\), by the homotopy sequence for \(G\to A\),
+\(\pi_2(A)=0\) and strictness. The remaining quotient is the lattice
+of type \((0,0)\). By strictness the map from relative \(F^1\) to
+\(F^1H^1(G)\) is an isomorphism, since the endpoint part is of type
+\((0,0)\).
+
+The invariant forms of \(G\) extend logarithmically to its
+compactification by the associated \((\mathbb P^1)^t\)-bundle over
+\(A\). Indeed subtract the torus logarithmic differentials with
+their constant residues in a local trivialization. The remainder
+is horizontal for the torus and torus invariant, so comes from the
+base. The \(g+t\) forms are independent in cohomology by their torus
+residues and the independence of holomorphic forms on \(A\).
+This is the full \(F^1\) dimension by the graded Hodge numbers.
+Their pullbacks with zero endpoint component belong to relative
+\(F^1\). To see this, resolve a compactification of \(H\) mapping
+to this compactification of \(G\) without changing \(H\). The
+pullbacks of the logarithmic forms represent filtered relative
+classes there. Consequently the annihilator of relative \(F^1\),
+namely \(F^0\) on homology, is exactly the kernel of projection
+to \(\Lie(G)_{\C}\) in Deligne's realization. This identifies
+both filtrations in \eqref{eq:integral}.
+
+\smallskip
+\noindent\emph{Division points.}
+For \(m=2^h\), a label \(l\) and logarithm \(v\) give the class
+\[
+ (l,\exp_H(v/m))\ \in\
+ \frac{\{(l,D')\in\Z^d\times H(\C): mD'=u^\natural(l)\}}
+      {\{(ml',u^\natural(l')):l'\in\Z^d\}} .
+\]
+This is the division-point description of \(T_{\Z}(M)/m\).
+Projection to \(G\) preserves it since multiplication by \(m\)
+on the vector kernel is invertible. To check the arithmetic
+identification choose a path to each labelled endpoint. Its lift
+from zero through the finite \'etale cover \([m]:H\to H\)
+ends at the indicated division point. A loop changes the endpoint
+by its image in \(H[m]\). Under Betti--\'etale comparison the
+abelianized path classes modulo \(m\) between two fixed points
+form a torsor under \(H_1(H,\Z/m)\), identified with \(H[m]\)
+by this cover. Equivalently, evaluating a finite constant torsor
+trivialized over \(D\) on a relative path compares its lifted
+endpoints. This description is functorial for the Galois action,
+including the action on loops. It proves compatibility at each
+depth and in the inverse limit.
+
+\smallskip
+\noindent\emph{Spreading.}
+Spread the varieties, homomorphisms, sections, invariant forms
+and finite bases over a smooth open with smooth group schemes and
+disjoint labelled sections. Use the relative pair with its
+Gauss--Manin connection. For the vector extension the relevant
+extension space fits into an exact sequence
+\[
+ 0\to\Hom(\Z^d,\Ga)\to\Ext^1(M,\Ga)
+     \to\Ext^1(A,\Ga)=H^1(A,\mathcal O_A)\to0 ,
+\]
+since the torus has no additive homomorphisms or additive extensions.
+The outer terms form vector bundles compatible with base change.
+The classifying map for the spread of the universal vector extension
+is an isomorphism generically, hence on an open. In fact the
+identification at the chosen fiber suffices, as the variation used
+here is that of the pair itself. The maps and division towers above
+supply the relative Betti and dyadic descriptions.
+Lemma~\ref{lem:pair} gives the PG presentation. This construction
+also works on smooth parameter charts for polarized abelian schemes
+with level, torus extensions classified by tuples of dual points,
+and labelled sections in the semi-abelian scheme. It imposes no
+noncollision condition on their images in \(G\).
+\end{proof}
+
+
+\begin{proof}[Proof of Theorem~\ref{th:B}]
+Descend the data and the bases to a finitely generated
+\(K_0\subset K\). Take a finite extension for splitting if needed.
+This extension and compositum with \(k\) preserve total
+transcendence degree. Choose a smooth \(k\)-model of the resulting
+field with complex point \(s\) induced by its embedding into \(\C\).
+Then \(k(s)\) is that field, and \(s\) belongs to every nonempty
+\(k\)-open. All shrinkings in Lemmas~\ref{lem:pair}
+and~\ref{lem:realization} retain \(s\). Changes of basis over the
+field or a finite extension leave total transcendence degree
+unchanged. Lemma~\ref{lem:realization} identifies the period fields
+after base adjunction, and duals generate the same tensor category.
+Thus \eqref{eq:P} gives
+\begin{equation}\label{eq:spread}
+      \trdeg_k k(s,P_M)\ge \dim B+\dim\MT(M).
+\end{equation}
+Monotonicity on passing to \(K\), allowing the same algebraic
+extensions, proves the inequality even for infinitely generated
+\(K\). Andr\'e \cite[Theorem~1.2.1]{AndreOne} identifies the
+motivic group over the algebraically closed subfield \(\bar K\)
+of \(\C\). For a nonclosed field we use this geometric dimension
+with finite descent data suppressed. For \(K=k\),
+Corollary~\ref{cor:fixed} gives equality in \eqref{eq:B}.
+Relative transcendence degree over arbitrary \(K\) would fail
+already for \(\Q(1)\) over \(k(\theta)\), with relative degree
+zero and group dimension one.
+\end{proof}
+
+
+\section{Semi-abelian logarithms}\label{sec:sa}
+
+Write \(M=[\Z^n\to G]\), where \(G\) is an extension of \(A\)
+by \(\Gm^t\) classified by \(Q\in(A^\vee)^t\). The images
+\(R=(R_i)\) lift \(P=(P_i)\in A^n\). Denote by \(B_0\) the
+identity component of the Zariski closure of the cyclic group
+generated by \((P,Q)\) in \(A^n\times(A^\vee)^t\). It is the
+connected subgroup generated up to torsion. For the fiber \(B_Q\)
+over the classifying point use a common multiple of \((P,Q)\)
+lying in the identity component. Thus
+\(\dim B_Q=\dim B_0-\dim\pr_Q B_0\), independently of the multiple.
+
+Let \(U_M\) be the unipotent radical of \(\MT(M)\) and put
+\[
+            z(M)=\dim_{\Q} W_{-2}\Lie U_M .
+\]
+This is the dimension of the torus \(Z(1)\) of Bertolin, Philippon,
+Saha and Saha \cite[Construction~3.4 and Lemma~3.5]{BPSS}.
+It includes the torus generated by the bracket and the residual
+contribution of the lift in the quotient by that torus. In general
+it need not be \(nt\).
+
+\begin{cor}[Semi-abelian period bounds]\label{cor:sa}
+Assume \HP. With periods and generalized logarithms in compatible
+bases over a field \(K\) defining the data,
+\begin{equation}\label{eq:sa}
+ \trdeg_{\Q} K\bigl(\Omega_G,(\widetilde{\log}_G R_i)_{i=1}^n\bigr)
+         \ \ge\ d_0+2\dim B_0+z(M).
+\end{equation}
+Here \(d_0=\dim\MT(A)\) if \(A\ne0\), \(d_0=1\) if \(G\) is a
+nonzero torus, and \(d_0=0\) for a lattice alone. If \(G\) is
+fixed over \(k\), then
+\begin{equation}\label{eq:relative}
+ \trdeg_{k(\Omega_G)}
+ k\bigl(\Omega_G,(R_i,\widetilde{\log}_G R_i)_{i=1}^n\bigr)
+       \ \ge\ 2\dim B_Q+z(M).
+\end{equation}
+\end{cor}
+
+\begin{proof}
+The generalized logarithms include the integrals of the second and
+third kinds. In path and loop bases the entries consist of the
+period block \(\Omega_G\), path rows \(\widetilde{\log}_G R_i\),
+an endpoint identity and zeros \cite[equation (3.2)]{BPSS}.
+Indeed the vector extension in Lemma~\ref{lem:realization} splits
+as \(G^\natural\) times a vector group of rank \(n\) after choosing
+lifts of the \(R_i\) to the universal vector extension of \(G\).
+The additional coordinates record the standard labelled basis.
+Repeated points are allowed and changing paths adds period rows.
+
+By \cite[Lemma~3.5]{BPSS} and \cite{AndreOne}, the weight \(-1\)
+graded Lie algebra of the radical is \(H_1(B_0)\) and its weight
+\(-2\) part has dimension \(z(M)\). The reductive quotient is
+the group of the graded pieces. For \(A\ne0\) the polarization
+supplies Tate. For the other cases the only possible nontrivial
+graded character is Tate from the torus. Now \eqref{eq:B} gives
+\eqref{eq:sa}. Equivalently, writing the abelian variety up to
+isogeny in simple factors \(A_i\), one has
+\(\dim B_0=\sum_i d_i\dim A_i\) as in \cite[equation (4.1)]{BPSS}.
+The \(d_i\) are ranks of the projected points modulo torsion over
+the endomorphism division algebras, using a polarization to include
+the dual coordinates. This is \cite[Conjecture~4.5]{BPSS} with
+the degenerate pure part specified.
+
+For fixed \(G\), apply Corollary~\ref{cor:fixed} to \([0\to G]\).
+The same group calculation with no lattice gives
+\[
+             \trdeg_k k(\Omega_G)=d_0+2\dim\pr_Q B_0 .
+\]
+There is no weight-zero source for a degree \(-2\) endomorphism.
+If \(G\ne0\), Tate is already a tensor subquotient by the polarization
+or the torus, with its period in the fixed field by algebraic pairing
+or loop maps. For \(G=0\) the claim is trivial. Subtract this fixed
+dimension from \eqref{eq:sa} with \(K=k(R_1,\ldots,R_n)\) to get
+\eqref{eq:relative}, as in \cite[Conjectures~1.3 and~4.7]{BPSS}.
+The subtraction uses the exact dimension for a fixed group and
+does not extend to unrestricted periods of a moving group.
+\end{proof}
+
+\section{Unconditional counterexamples and the semi-elliptic bounds}\label{sec:semi}
+
+The numerical conjecture in \cite[pp.~3--4]{Bsemi} replaces the
+central dimension of an extension by ranks of specified lists of
+numbers. \emph{Propositions~\ref{pr:noncm} and~\ref{pr:cm} below
+are unconditional disproofs under the two readings of its kernel
+test.} Their proofs use only elliptic function identities and
+algebraic geometry of elliptic curves. We first give the intrinsic
+bound and the independent-input result, both conditional on \HP,
+to specify exactly what remains valid.
+
+\subsection{Period matrices on a Serre chart}\label{sec:serre}
+
+Let \(\Lambda=\Z\omega_1+\Z\omega_2\) be a full period lattice,
+\(E\) its Weierstrass curve, \(F=\End^0(E)\),
+\(d=2/[F:\Q]\), and \(\LaQ=\Q\Lambda\). Thus
+\(\dim_F\LaQ=d\) and \(\dim\MT(E)=2d\). Write \(\sigma\) in
+this section for the Weierstrass sigma function and set
+\begin{equation}\label{eq:serre}
+      f_q(p)=\frac{\sigma(p+q)}{\sigma(p)\sigma(q)}
+                                \exp(-\zeta(q)p).
+\end{equation}
+For \(A=E\), let \(p_i,q_j\) represent the projected and classifying
+points under the principal polarization. The right side of
+\eqref{eq:sa} becomes
+\begin{equation}\label{eq:elliptic}
+     2d+2\dim_F\spn{p_i,q_j\bmod\LaQ}{F}+z(M).
+\end{equation}
+Indeed maps from a power of \(E\) to \(E\) up to isogeny are rows
+over \(F\). They annihilate the tuple up to torsion precisely for
+the relations modulo \(\LaQ\). Complete reducibility cuts out every
+abelian subvariety up to isogeny by such rows.
+
+On the ordinary Serre chart suppose \(p_i,q_j\notin\Lambda\),
+\(p_i\not\equiv\pm q_j\pmod\Lambda\), and use nonzero finite lift
+coordinates \(v_{ij}=e^{w_{ij}}f_{q_j}(p_i)\).
+Taking the field of definition generated by these data, the total
+field on the left of \eqref{eq:sa} is generated up to algebraic
+extension by
+\begin{equation}\label{eq:chart}
+ \begin{gathered}
+  g_2,g_3,\ \omega_1,\omega_2,\eta_1,\eta_2,\\
+  p_i,q_j,\ \wp(p_i),\wp(q_j),\ \zeta(p_i),\zeta(q_j),\ w_{ij},v_{ij}.
+ \end{gathered}
+\end{equation}
+Indeed the curve, extension and lifts are defined over the algebraic
+closure of the field of the invariants, point coordinates and
+\(v_{ij}\), using the Serre trivialization for the divisor
+\([-Q_j]-[0]\). The \(\wp'\)-values are algebraic over these
+coordinates. In \cite[Section~5.2, equation (5.5), Example~5.4]{BP}
+the third-kind entries on cycles and paths are respectively
+\[
+         \eta_\nu q_j-\omega_\nu\zeta(q_j),\qquad
+         \log f_{q_j}(p_i)-\log v_{ij}
+                         \equiv-w_{ij}\pmod{\theta\Z}.
+\]
+The cycle entries determine \(q_j,\zeta(q_j)\) by the nonzero
+Legendre determinant. The other entries are \(1,\theta\), elliptic
+periods and quasi-periods, and \(p_i,\zeta(p_i)\), with \(\theta\)
+itself given by \eqref{eq:leg}. These formulas apply coordinatewise
+by pullback along each lattice generator and pushout to each torus
+factor. They also follow from
+\(d\log f_q=(\zeta(z+q)-\zeta(z)-\zeta(q))\,dz\) and the period
+multiplier \(\exp(\eta_\nu q-\omega_\nu\zeta(q))\).
+On the excluded divisors the intrinsic matrix formulation
+\eqref{eq:sa} still applies.
+
+
+\subsection{Independent arguments}
+
+\begin{cor}[Independent-input semi-elliptic bound]\label{cor:ind}
+Assume \HP. Suppose that the two lists
+\(p_1,\ldots,p_n\) and \(q_1,\ldots,q_r\) together form an
+\(F\)-linearly independent family in \(\C\), all outside \(\Lambda\).
+Choose index sets \(I,J\) selecting a basis of their classes modulo
+\(\LaQ\). Let \(t_1,\ldots,t_s\) be rationally independent.
+Let \(D_0\) be generated over \(k\) by
+\[
+ \begin{gathered}
+ g_2,g_3,\quad (t_l,e^{t_l})_{l=1}^s,\quad
+ (p_i,\wp(p_i),\zeta(p_i))_{i=1}^n,\quad
+ (q_j,\wp(q_j),\zeta(q_j))_{j=1}^r,\\
+                    (f_{q_j}(p_i))_{(i,j)\in I\times J}.
+ \end{gathered}
+\]
+Put \(h=\dim_F(\spn{p_i,q_j}{F}\cap\LaQ)\) and
+\(e_t=\dim_{\Q}(\spn{t_l}{\Q}\cap\Q\theta)\). Then
+\begin{equation}\label{eq:ind}
+       \trdeg_k D_0\ \ge\
+         s+2(n+r)+|I||J|-e_t\,\mathbf 1_{\{h=d\}} .
+\end{equation}
+This is \cite[Conjecture~0.5, pp.~5--6]{Bsemi}, including its
+period exception.
+\end{cor}
+
+\begin{proof}
+Use the \(1\)-motive with lattice indexed by \(I\), torus by \(J\),
+and \(w_{ij}=0\). Independence modulo periods excludes the exceptional
+Serre divisors for these pairs. If either set is empty retain \(E\)
+and use the relevant one-sided or pure data. The abelian support
+is \(E^{|I|+|J|}\), so the bracket already has dimension \(|I||J|\)
+by \cite[Theorem~4.2 and Corollary~4.6]{BP}. Each symmetric cross
+term is supported on a different pair of factors.
+
+Adjoin the Kummer motives for the \(t_l\). The projection of the
+joint group to each factor is surjective, and so is the map on
+unipotent radicals. Indeed the image of the radical is normal
+unipotent and dividing it out leaves a quotient of a reductive group.
+The graded Lie maps are surjective by strictness. In weight \(-2\)
+the brackets map onto the elliptic central block and vanish on the
+abelian Kummer radical. The latter has dimension \(s-e_t\) by the
+splitting test of Lemma~\ref{lem:dimension}, independent of endpoint
+algebraicity. Thus the contributions add. By Theorem~\ref{th:B}
+and \eqref{eq:chart}, using \(|I|+|J|=n+r-h\),
+\begin{equation}\label{eq:withperiods}
+ \trdeg_k D_0(\omega_1,\omega_2,\eta_1,\eta_2)
+   \ \ge\ 2d+2(n+r-h)+|I||J|+s-e_t .
+\end{equation}
+
+We compute the cost of adjoining the period pairs. Write
+\(\eta(\lambda)\) for the quasi-period of a period \(\lambda\),
+extended rationally to \(\LaQ\). After clearing denominators
+choose \(h\) independent period combinations of the arguments.
+Each supplies \emph{both} \(\lambda\) and \(\eta(\lambda)\)
+algebraically over \(D_0\). We detail the second assertion.
+
+For \(0\ne\alpha\in\End(E)\), pullback sends the de Rham class
+of \(-x\,dx/y\) to \(\bar\alpha\) times that class plus
+\(b_\alpha\,dx/y\), with \(b_\alpha\) algebraic over \(k(g_2,g_3)\).
+Indeed the endomorphism is defined over the algebraic closure of
+that field, has eigenvalue \(\alpha\) on holomorphic differentials
+and determinant \(\deg\alpha=\alpha\bar\alpha\). The difference of
+the corresponding second-kind differentials is exact by the
+second-kind description of de Rham cohomology of a projective curve.
+Taking the odd primitive removes the constant, giving
+\begin{equation}\label{eq:zeta}
+ \zeta(\alpha x)=\bar\alpha\zeta(x)+b_\alpha x+
+                               R_\alpha(\wp(x),\wp'(x))
+\end{equation}
+for a rational function over that algebraic closure. The addition
+law for \(\zeta\) likewise gives the zeta of a sum as the sum of
+the zetas plus a rational expression in point coordinates.
+
+To allow poles at intermediate sums, write a period combination
+as \(\sum_i\alpha_i x_i\), collecting terms and dropping zero
+coefficients. Replace \(x_i\) by \(x_i+c_i T\) with generic rational
+slopes. Avoid the finitely many linear conditions causing a partial
+argument to be constant, a denominator to vanish identically, or
+the total slope to be zero. Such a choice exists, since one can
+add the distinct summands successively, using the doubling identity
+if required. The Laurent coefficients on the right of the
+endomorphism and addition identities are algebraic over \(D_0\)
+by the Weierstrass differential equations and \(\zeta'=-\wp\).
+At a final period \(\lambda\) the constant term on the left is
+\(\eta(\lambda)\), since \(\zeta(T)=1/T+O(T)\). This proves the
+claim even when intermediate poles cancel.
+
+Without CM, complete the \(h\) known period pairs to a rational
+basis of the two pairs. With CM, one nonzero pair gives the other
+by taking differences in \eqref{eq:zeta} to obtain
+\(\eta(\alpha\lambda)=\bar\alpha\eta(\lambda)+b_\alpha\lambda\)
+for nonreal \(\alpha\). There remain at most \(2(d-h)\) scalar
+generators. If \(e_t=1\) and \(h<d\), Legendre saves one more.
+In a rational basis the determinant is a nonzero rational multiple
+of the known \(\theta\). With one pair known this is a nontrivial
+linear constraint on the other. With neither known it is a
+nonzero polynomial constraint, also in the CM basis
+\(\lambda,\alpha\lambda\), where the mixed coefficient is
+\(\alpha-\bar\alpha\ne0\). If \(h=d\) no such saving remains.
+Subtracting \(2(d-h)-e_t\mathbf 1_{\{h<d\}}\) from
+\eqref{eq:withperiods} gives \eqref{eq:ind}.
+\end{proof}
+
+
+\subsection{The numerical test for extra arguments}\label{sec:test}
+
+We now drop \HP. To avoid any ambiguity about the field or the
+indices, we spell out the specialization of
+\cite[Conjecture~0.2, pp.~3--4, equations (0.1)--(0.3)]{Bsemi}
+used in both counterexamples. Take
+\begin{equation}\label{eq:indices}
+ s=0,\quad n=r=n'=r'=1,\quad n''=2,\quad r''=m,\qquad
+                  p_1=p,\quad q_1=q .
+\end{equation}
+Choose \(p,q\) independent over \(F\) modulo \(\LaQ\), so that
+\(I=J=\{1\}\). The two lists in each example are disjoint, so no
+pair has its transpose among the listed pairs in the sense of
+Cartier duality in that conjecture.
+
+Identify \(E\) with its dual via its principal polarization. On
+the abelian support of the enlarged tuple denote the coordinate
+maps by \(P_i,Q_j\), and write the symmetric maps as
+\[
+      S_{ij}=P_i^\vee Q_j+Q_j^\vee P_i .
+\]
+Here composition includes the principal polarization. These are the
+\(\beta_{ij}+\beta_{ij}^t\) in the cited paper. Write
+\(e_{ij}=x_i\otimes y_j^\vee\) for the elementary tensors and put
+\[
+ f:\Q^{2m}\longrightarrow\Hom^0(B_0,B_0^\vee),\qquad
+ e_{ij}\longmapsto S_{ij}.
+\]
+The initial symmetric rank must be one. The enlarged tuple must
+still have rank two over \(F\) modulo periods and symmetric rank one.
+For the last test, the dimension of the image of
+\begin{equation}\label{eq:kernel}
+ \ker f\longrightarrow\C/\Q\theta,\qquad
+ \sum_{i,j}\alpha_{ij}e_{ij}\longmapsto
+                     \sum_{j=2}^{m}\alpha_{2j}t_{2j}\bmod\Q\theta
+\end{equation}
+must be \(m-1\). Thus the displayed sum uses the last block of a
+relation among \emph{all} the pairs. We also consider the stronger
+reading in which the domain of \eqref{eq:kernel} is intersected
+with the span of \(e_{22},\ldots,e_{2m}\).
+
+With the data \eqref{eq:indices} there is no period exception.
+The asserted conclusion is
+\begin{equation}\label{eq:printed}
+ \begin{aligned}
+ F_0&=k\bigl(p,q,\wp(p),\wp(q),\zeta(p),\zeta(q),f_q(p)\bigr),\\
+ K_m&=F_0\bigl(g_2,g_3,(t_{2j},e^{t_{2j}}f_{q_j}(p_2))_{j=2}^m\bigr),\\
+ \trdeg_k K_m&\ \ge\ 2(1+1)+1+(m-1)=m+4 .
+ \end{aligned}
+\end{equation}
+We use algebraic invariants in both examples. The separate quantities
+\(e^{t_{2j}}\) do not occur as generators in this formula.
+
+\begin{prop}[Unconditional non-CM counterexamples]\label{pr:noncm}
+For every integer \(m\ge4\) the hypotheses above, with
+\eqref{eq:kernel}, hold on a non-CM curve for distinct nontorsion
+points, with no Cartier-dual pairs. Yet \(K_m/F_0\) is algebraic.
+Thus the printed lower bound exceeds the actual transcendence
+degree by at least \(m-3\).
+\end{prop}
+
+\begin{proof}
+Use an algebraic Weierstrass model of invariant \(1/2\), for example
+\eqref{eq:model}. It is non-CM since singular moduli are algebraic
+integers. Use its full lattice and take
+\[
+        p_1=p,\quad p_2=2p,\qquad q_j=jq\quad(1\le j\le m).
+\]
+We choose the shifts to cancel the exponential in \eqref{eq:serre}.
+For \(2\le j\le m\) set
+\begin{equation}\label{eq:shifts}
+       C_j(q)=\zeta(jq)-j\zeta(q),\qquad t_{2j}=2p\,C_j(q).
+\end{equation}
+
+\smallskip
+\noindent\emph{Independence.}
+The \(C_j\) are elliptic functions, rational over \(k\) in the
+Weierstrass coordinates by zeta addition, starting with the doubling
+limit. They are linearly independent even over \(\C\) as functions.
+In a nonzero relation take the largest index \(j\) with nonzero
+coefficient. At a point of exact order \(j\), only that term has a
+pole among the terms present. Choose \(q\) outside the torsion
+preimage and all zeros and poles of nonzero rational combinations
+of the \(C_j\). The union is countable. Choose \(p\) outside
+\(\Q q+\LaQ\) and also outside the set where a nonzero rational
+combination of the \(t_{2j}\) belongs to \(\Q\theta\). This set is
+countable since each such combination is a nonzero constant times
+\(p\). These choices give independence modulo \(\Q\theta\), make
+all the listed points distinct and nontorsion, and avoid the zeros
+and poles of the Serre values.
+
+\smallskip
+\noindent\emph{The two ranks and the kernel.}
+The initial pair stays a basis modulo periods. Its point in \(E^2\)
+lies in no proper algebraic subgroup up to torsion by independence.
+Thus the enlarged abelian support is the image of
+\[
+     E^2\longrightarrow E^{2+m},\qquad
+     (P,Q)\longmapsto(P,2P,Q,2Q,\ldots,mQ).
+\]
+Pullback identifies \(S_{ij}\) with \(ij\) times the nonzero symmetric
+cross map of the first pair. Both symmetric ranks are one, and
+the Cartier-dual sets are empty. For \(2\le j\le m\),
+\(e_{2j}-2e_{1j}\in\ker f\). Their projections to the last block
+are its standard basis. Hence \eqref{eq:kernel} has image of
+dimension \(m-1\), as required. The same sums result if unlisted
+shifts in a full sum are set equal to zero.
+
+\smallskip
+\noindent\emph{Descent of the multiplication factors.}
+For a variable \(z\) form
+\begin{equation}\label{eq:UV}
+ U_j(z;q)=
+ \frac{\sigma(z+jq)\sigma(z)^{j-1}\sigma(q)^j}
+      {\sigma(jq)\sigma(z+q)^j},\qquad
+ V(z;q)=\frac{f_q(2z)}{f_q(z)^2}.
+\end{equation}
+The multipliers in \eqref{eq:UV} cancel by sigma quasi-periodicity. Writing \(Q\)
+for the point of \(q\), the divisors and leading terms at zero are
+\begin{equation}\label{eq:divisors}
+ \begin{aligned}
+ \divi U_j&=[-jQ]+(j-1)[0]-j[-Q],& U_j(z;q)&\sim z^{j-1},\\
+ \divi V&=[2]^*([-Q]-[0])-2([-Q]-[0]),& V(z;q)&\sim z/2 .
+ \end{aligned}
+\end{equation}
+In the first line the powers of sigma and the weighted shifts both
+balance. In the second, translation of \(2z\) by twice a period
+squares the multiplier of \(f_q\). The leading terms follow from
+\(\sigma(z)\sim z\).
+
+These elliptic functions are rational on \(E\) over the algebraic
+closure of \(k(\wp(q),\wp'(q))\). Indeed each displayed divisor
+\(D\) is defined there. The Riemann--Roch space of \(-D\) has
+dimension one over \(\C\), since \(D\) is principal of degree zero,
+and has the same dimension over the indicated algebraically closed
+field by base change. The leading coefficients fix the remaining
+scalar over that field because \(-2x/y\) is an algebraic local
+parameter with first term \(z\). This normalization is necessary
+to control the coefficient field.
+
+\smallskip
+\noindent\emph{Cancellation.}
+Dividing the Serre functions in \eqref{eq:serre} gives
+\(f_{jq}(z)/f_q(z)^j=U_j(z;q)e^{-C_j(q)z}\) (compare
+\cite[Proposition~6.8]{Waldschmidt}). In particular the
+positive sign in \eqref{eq:shifts} gives the identity
+\begin{equation}\label{eq:cancel}
+ \begin{aligned}
+ e^{t_{2j}} f_{jq}(2p)
+   &=U_j(2p;q)f_q(2p)^j\\
+   &=U_j(2p;q)V(p;q)^j f_q(p)^{2j}.
+ \end{aligned}
+\end{equation}
+Multiplication on \(E\) is algebraic and \(\wp'\) is algebraic over
+\(\wp\). Hence \eqref{eq:shifts} and \eqref{eq:cancel} place every
+generator of \(K_m\) in the algebraic closure of \(F_0\).
+Even adjoining all extra arguments and their \(\wp\)- and
+\(\zeta\)-values would preserve this conclusion, by multiplication
+and zeta addition. Consequently \(\trdeg_k K_m\le7<m+4\).
+\end{proof}
+
+For \(m=5\) the symmetric coefficients are
+\((1,2,3,4,5,2,4,6,8,10)\). Projecting the kernel gives four
+directions and the claimed bound is \(9\). Requiring a relation
+supported entirely on the four extra positions gives only three
+directions, since the corresponding subrow is nonzero. In general
+the two dimensions are \(m-1\) and \(m-2\). The next construction
+makes the extra columns themselves zero.
+
+
+\begin{prop}[Unconditional CM example with supported relations]\label{pr:cm}
+For \(m=6\) the numerical hypotheses still admit distinct nontorsion
+points with no Cartier-dual pairs when the relations must be
+supported entirely on the extra block. The asserted lower bound is
+ten, whereas \(\trdeg_k K_6\le8\).
+\end{prop}
+
+\begin{proof}
+Scale the square lattice to an algebraic Weierstrass model, so
+\(F=\Q(\ii)\) and \(\End(E)=\Z[\ii]\). Retain \eqref{eq:indices},
+with \(q_1=q\) independent of \(p\). Take
+\begin{equation}\label{eq:CMchoice}
+ p_2=2p,\qquad a=2\ii p/7,\qquad
+ q_j=ja,\qquad t_{2j}=2p\,C_j(a)\quad(2\le j\le6).
+\end{equation}
+For each nonzero rational vector \((c_j)_{j=2}^6\) the meromorphic
+function \(2p\sum_j c_j C_j(2\ii p/7)\) has a pole away from zero.
+Use a preimage of a primitive division point for the largest
+index present, as in Proposition~\ref{pr:noncm}. The preimage of
+every prescribed finite value is countable. We can therefore choose
+\(p\) with nontorsion image and all five shifts independent modulo
+\(\Q\theta\). Take \(q\notin Fp+\LaQ\). The points in the array
+are distinct and nontorsion. In particular none of the displayed
+multiples of \(\ii p\) is congruent to \(\pm p\) or \(\pm2p\)
+modulo the lattice, since any such equality would force
+\(p\in\LaQ\). The same argument excludes poles and zeros involving
+\(a\) in the multiplication formula.
+
+The abelian support is the image of \(E^2\) by
+\[
+ (U,V)\longmapsto
+ (7U,14U,V,4\ii U,6\ii U,8\ii U,10\ii U,12\ii U).
+\]
+Indeed take \(U=\exp_E(p/7)\), \(V=\exp_E(q)\), independent modulo
+torsion over \(F\). The map to its image is an isogeny, so pullback
+detects the symmetric homomorphisms. The initial cross term is
+nonzero, and \(S_{21}=2S_{11}\). For \(j\ge2\) both rows give zero
+because the Rosati involution is complex conjugation and the
+coefficient on the first factor is a real integer times
+\(2j\ii+\overline{2j\ii}=0\). Thus the abelian rank remains two
+and both symmetric ranks are one. There are no Cartier-dual pairs.
+All five tensors \(e_{2j}\) for the shifts in \eqref{eq:CMchoice} lie in the kernel.
+Even with restricted support the test has dimension five,
+giving \(4+1+5=10\).
+
+Adjoin just \(f_a(2p)\) to the seven generators of \(F_0\).
+The point of \(a\) is algebraic over the field of the point of \(p\)
+by division and complex multiplication. Thus \(C_j(a)\) and
+\(U_j(2p;a)\) are algebraic over the enlarged field by the descent
+in \eqref{eq:divisors}. As before,
+\begin{equation}\label{eq:CMcancel}
+                 e^{t_{2j}}f_{ja}(2p)=U_j(2p;a)f_a(2p)^j .
+\end{equation}
+Hence \(K_6\) lies in the algebraic closure of a field on eight
+generators. Even the extra zeta values would be algebraic there.
+Apply the unconditional identity \eqref{eq:zeta} to \(7a=2\ii p\)
+and solve for \(\zeta(a)\) by multiplication, then use addition.
+\end{proof}
+
+\begin{remark}[Scope of the disproof]
+The CM example has antisymmetric \emph{rational} endomorphism
+relations. Remark~(2) following \cite[Conjecture~0.2]{Bsemi}
+describes their exclusion as a consequence of the displayed
+rank tests. Imposing it separately would be an additional
+hypothesis. In fact none of \(\ii j/7,2\ii j/7\) or their inverses
+for \(2\le j\le6\) lies in \(\Z[\ii]\). A prohibition using only a
+single actual endomorphism in either direction would therefore be
+insufficient. Proposition~\ref{pr:noncm} has no antisymmetric
+relations at all. We leave open what follows if both the support
+restriction and an exclusion of rational antisymmetry are added.
+
+Equations~\eqref{eq:cancel} and~\eqref{eq:CMcancel} exhibit the
+obstruction to invoking \cite[Theorem~0.4, p.~5]{Bsemi} as stated
+to deduce the numerical formula. Independent bare shifts can cancel
+the nonalgebraic part of a change of Serre trivialization. The
+quotient torus in \eqref{eq:sa} measures the actual lifts. The
+examples concern the smaller lists in \eqref{eq:printed} and
+give no contradiction to the generalized period conjecture or to
+the matrix expression \eqref{eq:elliptic}.
+\end{remark}
+
+
+\section{Joint differentials and scope of the comparison}\label{sec:scope}
+
+\begin{cor}[Joint relative differentials]\label{cor:diff}
+Assume \HP. For the reduced inputs of Proposition~\ref{pr:finite}
+evaluate \eqref{eq:form} on field derivations of \(\C\) vanishing
+on \(\PP\). In elliptic Betti bases and with one translation
+coordinate for each logarithm the joint image is
+\begin{equation}\label{eq:diff}
+     \Omega_a\bigl(\Der_{\PP}(\C,\C)\bigr)
+                =\slt(\C)^n\oplus\C^m ,
+\end{equation}
+where a derivation acts on the coordinates of \(a\).
+The last coordinates can be taken to be
+\(\partial z_a-\partial y_a/y_a\), \(y_a=e^{z_a}\).
+\end{cor}
+
+\begin{proof}
+First work with constants \(k(c_C)\) as in Proposition~\ref{pr:finite}.
+Evaluation at the coordinate tuple maps all \(k\)-derivations onto
+\(T_aW\). Differentiating the defining equations gives one inclusion.
+Conversely, a tangent vector defines a derivation of the affine
+coordinate ring into \(\C\) via evaluation. Genericity allows
+extension to its fraction field by the quotient rule. Give arbitrary
+values on a transcendence basis of \(\C\) over this field and use
+separability to extend to \(\C\). Killing \(k(c_C)\) cuts out exactly
+the kernel of the constant block of \(\Omega\), since that connection
+is trivial and the frame is invertible. By \eqref{eq:coset},
+\eqref{eq:finite} and the upper bound in Proposition~\ref{pr:finite},
+the image of this kernel fills the indicated product.
+
+For the translation coordinate let \(P\) be \eqref{eq:kum}.
+Cohomological comparison is \(c=P^{-t}\), so the connection matrix
+\(A=P^{-t}d_{\an}P^t\) has sole possibly nonzero entry
+\(A_{21}=dy/y\), by the analytic branch identity. On the
+period coordinates write \(d\) for the field differential. With
+\(d\theta=0\) the discrepancy is
+\begin{equation}\label{eq:discrepancy}
+       -dP^t P^{-t}+P^t A P^{-t}
+            =\begin{pmatrix}0&0\\ (dy/y-dz)/\theta&0\end{pmatrix}.
+\end{equation}
+Multiplication by \(-\theta\) gives the asserted normalization.
+The analytic chain rule need not hold for a field derivation.
+
+Choose three independent coordinates on each trace-zero block.
+The resulting forms in \(\Omega^1_{\C/k}\), together with the
+translation forms, are independent modulo the complex span of
+\(d(k(c_C))\). A dependence modulo the span of \(d\PP\) would use
+finitely many elements of \(\PP\). Section~\ref{sec:geom} places
+them in one of the fields already tested. Dualizing over \(\C\)
+proves \eqref{eq:diff}.
+\end{proof}
+
+\begin{cor}[Deduction from the finite-precision theorem]\label{cor:input}
+If Theorem~7.6\textup{(i)--(ii)} of the December~11, 2026 preprint
+\emph{Effective Zilber--Pink for mixed Shimura varieties}
+\cite[pp.~33--34]{P11} holds as stated, it supplies \HP. Consequently
+\eqref{eq:P} holds for every PG system, \eqref{eq:A} and
+\eqref{eq:diff} hold with their indicated rank reductions, and
+\eqref{eq:B} holds for arbitrary complex \(1\)-motives with their
+fields of definition. The bounds \eqref{eq:sa}, \eqref{eq:relative},
+\eqref{eq:elliptic} and \eqref{eq:ind} follow with no further
+conjectural inputs.
+\end{cor}
+
+\begin{proof}
+Restrict that theorem to \(\UU\) with the data of
+Section~\ref{sec:input}. Its clause~(ii) gives the submersion
+and the representative on the graph. Equations~\eqref{eq:mono},
+\eqref{eq:fixed} and \eqref{eq:isolated} already suffice for
+Theorem~\ref{th:P} by the slice argument. Clause~(i) supplies
+the fixed upper bound of Corollary~\ref{cor:fixed}.
+Proposition~\ref{pr:finite} and Lemmas~\ref{lem:coords}
+and~\ref{lem:dimension} yield Theorem~\ref{th:A} and
+Corollary~\ref{cor:diff}. Lemmas~\ref{lem:pair}
+and~\ref{lem:realization} and Andr\'e's theorem give
+Theorem~\ref{th:B}, followed by Corollaries~\ref{cor:sa}
+and~\ref{cor:ind}. This is an implication from the stated
+theorem. We have not independently verified its arithmetic proof.
+Neither clause is used in Propositions~\ref{pr:noncm} and~\ref{pr:cm}.
+\end{proof}
+
+\subsection{Comparison with related results}
+
+\paragraph{Modular values.}
+Dropping the CM contribution and the logarithms from the last line
+of \eqref{eq:A} gives the modular Schanuel conjecture with derivatives
+(MSCD), cf.\ \cite[Conjecture~3.2]{BE} and
+\cite[Conjecture~2.3]{Eterovic}. Elliptico-toric predictions via
+generalized periods go back at least to \cite{B02}. For the split
+case see also \cite{BW}. Sebbar \cite[Theorem~6.5]{Sebbar}
+uses a one-point conjecture to study zeros of \(E_2\).
+Goel \cite[Theorem~1.1 and Corollary~5.1]{Goel} obtains the exact
+one-point non-CM lower bound of five for the tuple including \(\pi\)
+and the nome \(e^{\theta\tau}\) over \(k\), and poses the multi-point
+absolute bounds without and with nomes as
+\cite[Conjecture~6.1]{Goel}; both multi-point bounds follow
+conditionally from \eqref{eq:A}. Aslanyan \cite[Theorem~1.1]{Aslanyan}
+studies existence of intersections with the extended modular graph.
+Our relative result treats arbitrary simultaneous transcendental
+invariants and Kummer inputs over \emph{all} classical periods.
+
+\paragraph{Functional and arithmetic statements.}
+The mixed period-map results of Gao--Klingler \cite{GK} and Chiu
+\cite{Chiu,ChiuJets} concern filtrations and their derivatives.
+The functional inequality used in \eqref{eq:mono} is the transport
+matrix theorem of Bakker--Tsimerman \cite{BT}. The comparison of
+dimensions would lose the flag stabilizer if only the orbit of a
+filtration were used.
+
+In the December~11 release of OpenAI, \cite[Sections~5.3 and~8.1,
+pp.~33--34 and~42, Theorem~7.3, p.~41]{P03} gives an orbit bound
+at number-field points for compatibly presented systems.
+Theorems~1.1 and~1.5 of \cite[pp.~1, 4--5]{P04} and the discussion
+of equality there treat absolute exponentiation and the local
+exponential intersection. Theorems~1.1--1.2 and Corollary~6.1
+of \cite[pp.~1--2, 19]{P05} include connected Galois comparison
+for \(1\)-motives over finitely generated fields. That comparison
+alone gives no transcendence-degree estimate over a moving field.
+The affine suspension of \cite[Lemma~3.3]{P06} is used in the
+form explained at \eqref{eq:susp}. The decisive submersion in
+\cite[Theorem~7.6]{P11} concerns the residue locus \(Y\).
+Theorem~\ref{th:P} concerns the ordinary \(k\)-locus \(W\) and
+its marked analytic intersection.
+
+\paragraph{The comparison specifications.}
+In \cite{OAIcode}, the predicate \texttt{Combined} in
+\oaisource{MixedTate/Elliptic/CombinedSpec}{CombinedSpec} requires
+algebraic \(j\) at every input and \texttt{NoFractionalRelations}.
+It states independence over \(k\) of \((\tau,j',j'')\) together
+with \(\pi\), real prime logarithms and odd zeta values.
+\oaisource{Proofs/JointPeriods}{JointPeriods} includes the assembled
+motivated period, combined elliptic, jet and mixed Tate joint
+period statements. We claim no new fixed-period or fixed-value
+theorem of this kind, nor novelty for subtracting a common Kummer
+part. A fixed algebraic-\(j\) triple contributes zero over \(\PP\).
+
+The source files
+\oaisource{IteratedPeriods/FieldDifferentials}{FieldDifferentials}
+and \oaisource{IteratedPeriods/JointDifferentials}{JointDifferentials}
+formulate equality of a discrepancy range with the fiber Lie algebra
+through the predicates \texttt{Differential\-Conclusions} and
+\texttt{Differential\-Comparison}, together with Hodge-locus and product
+conditions. The generic-point implication takes differential
+comparison as a hypothesis. Equation~\eqref{eq:form} evaluated on
+field derivations is the corresponding discrepancy in our frames. For
+general PG systems \eqref{eq:P} proves the inclusion needed for a
+lower bound. We assert neither the reverse inclusion in that
+generality nor a formal construction satisfying the full
+specification.
+
+\paragraph{Relative exponentiation.}
+Long and Le Blanc \cite[Theorem~1.1]{LL} treat abelian and
+\(1\)-motive constants with their respective quotients and the
+additional multiple zeta values specified there. Their Section~8.1
+gives the suspension for nonprincipal divisors. Proposition~8.1
+handles one moving exponential over ordinary periods, and
+Theorem~8.2 handles arguments algebraic over the endpoints and
+constants. Corollary~8.3 treats arbitrary arguments over the
+algebraic closure of \(\PP\) under their Hypothesis~G and listed
+external inputs. Their Section~8.5 discusses the fixed comparison
+behind that hypothesis. Proposition~10.1 gives a deduction from
+moving comparison clauses. In particular we claim no novelty
+for the purely exponential case of \eqref{eq:diff} over \(\PP\).
+
+\paragraph{Complex \(1\)-motives.}
+The identifications and conjectural reductions in
+\cite[Section~4]{BPSS} and \cite{AndreOne} are prior work.
+Here the pair of Lemma~\ref{lem:realization} lets us retain the
+comparison germ for arbitrary complex parameters in
+\eqref{eq:spread}. Bertolin \cite[Theorem~0.1]{Brank} considers a
+rank of \emph{lifted points}. We do not use that formula or
+identify such a rank with the dimension of a list of bare
+logarithms. Our counterexamples concern the precise conditions and
+generator lists of \cite{Bsemi}. We make no general priority
+claim. The arguments do not identify motivic and
+Hodge groups for arbitrary mixed motives or settle the general
+formal-period conjecture.
+
+
+\subsection{Computational verification}\label{sec:verification}
+
+The companion \texttt{verify\_modexp\_schanuel.py} uses exact integer
+and rational arithmetic. Two independent algorithms reconstruct a
+common certificate, sharing the input data, scalar arithmetic,
+serialization and rejection tests. They compare rational elimination
+with Gram matrix trace identities, commutators with symmetric
+tensors, and divisor sums and formal differentiation with Ramanujan
+recursion and the Euler product. They also compare the elliptic
+Jacobian, the inverse-transpose calculation \eqref{eq:discrepancy},
+the jet counts and the costs of adjoining periods. For the
+counterexamples they check finite relation matrices, pole residues,
+divisor and exponential cancellations and the CM symmetric forms.
+The checks include \(73\) named semantic negative controls, each
+accepting an original case and rejecting a specified alteration.
+The 25,101-byte canonical certificate has SHA-256 digest
+\begin{center}
+\small\ttfamily e40b3aacaa37a6e22f0f43d7b2f5ff6829fa8f1aadf08e96ea15a6c62b5f9851
+\end{center}
+\noindent
+These are finite algebraic models and identities. The script is
+neither a formal proof nor a transcendence oracle. It does not check
+\HP, the arithmetic estimate in \eqref{eq:jets}, the geometric
+monodromy arguments, analytic avoidance of countably many conditions,
+or any transcendence degree.
+
+\section*{Author contributions and use of AI}
+Peiwei Wu and Qian Peng conceived the research program, shaped the mathematical framework and proof strategy, and take responsibility for the content of the paper. An AI assistant (Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{4pt plus 1pt minus 1pt}
+
+\bibitem{Andre}
+Y. Andr\'e,
+\href{https://www.numdam.org/item/CM_1992__82_1_1_0/}{Mumford--Tate
+groups of mixed Hodge structures and the theorem of the fixed part},
+\emph{Compositio Math.} \textbf{82} (1992), no.~1, 1--24.
+
+\bibitem{AndreOne}
+Y. Andr\'e,
+\doi{10.1093/imrn/rny295}{A note on \(1\)-motives},
+\emph{Int. Math. Res. Not. IMRN} \textbf{2021} (2021), no.~3,
+2074--2080, \arxiv{1807.09121}.
+
+\bibitem{Aslanyan}
+V. Aslanyan, Modular existential closedness, \arxiv{2610.35409}.
+
+\bibitem{BT}
+B. Bakker and J. Tsimerman,
+\doi{10.1017/fms.2025.10036}{Functional transcendence of periods
+and the geometric Andr\'e--Grothendieck period conjecture},
+\emph{Forum Math. Sigma} \textbf{13} (2025), e97.
+
+\bibitem{B02}
+C. Bertolin,
+\doi{10.1016/S0022-314X(02)00002-1}{P\'eriodes de \(1\)-motifs
+et transcendance}, \emph{J. Number Theory} \textbf{97} (2002),
+no.~2, 204--221.
+
+\bibitem{Bsemi}
+C. Bertolin, A conjecture in Schanuel style for \(1\)-motives,
+\href{https://arxiv.org/pdf/2509.08700v3}{arXiv:2509.08700v3},
+text dated June~30, 2026.
+
+\bibitem{Brank}
+C. Bertolin, Dimension of the motivic Galois group of a \(1\)-motive,
+\arxiv{2604.24128}.
+
+\bibitem{BP}
+C. Bertolin and P. Philippon,
+\doi{10.1016/j.jpaa.2024.107702}{Mumford--Tate groups of
+\(1\)-motives and Weil pairing}, \emph{J. Pure Appl. Algebra}
+\textbf{228} (2024), no.~10, 107702, \arxiv{2210.16301}.
+
+\bibitem{BPSS}
+C. Bertolin, P. Philippon, B. Saha and E. Saha,
+\doi{10.1016/j.jalgebra.2021.12.040}{Semi-abelian analogues of
+Schanuel conjecture and applications}, \emph{J. Algebra}
+\textbf{596} (2022), 250--288, \arxiv{2010.15170}.
+
+
+\bibitem{BW}
+C. Bertolin and M. Waldschmidt,
+\doi{10.46298/hrj.2026.15602}{Variations on Schanuel's Conjecture
+for elliptic and quasi-elliptic functions I: the split case},
+\emph{Hardy--Ramanujan J.} \textbf{48} (2025), part~A, 10--29.
+
+\bibitem{BE}
+I. A. Broudy and S. Eterovi\'c,
+\doi{10.1007/s11139-023-00707-3}{Schanuel type conjectures and
+disjointness}, \emph{Ramanujan J.} \textbf{62} (2023), no.~3, 781--795.
+
+\bibitem{Chiu}
+K. C. T. Chiu, Ax--Schanuel for variations of mixed Hodge structures,
+\arxiv{2101.10968}.
+
+\bibitem{ChiuJets}
+K. C. T. Chiu, Ax--Schanuel with derivatives for mixed period mappings,
+\arxiv{2110.03489}.
+
+\bibitem{DeligneII}
+P. Deligne, \doi{10.1007/BF02684692}{Th\'eorie de Hodge II},
+\emph{Publ. Math. Inst. Hautes \'Etudes Sci.} \textbf{40} (1971), 5--57.
+
+\bibitem{DeligneIII}
+P. Deligne, \doi{10.1007/BF02685881}{Th\'eorie de Hodge III},
+\emph{Publ. Math. Inst. Hautes \'Etudes Sci.} \textbf{44} (1974), 5--77.
+
+\bibitem{SGA}
+P. Deligne, \doi{10.1007/BFb0091516}{\emph{Cohomologie \'etale}
+(SGA \(4\frac12\))}, Lecture Notes in Math. \textbf{569},
+Springer, 1977.
+
+\bibitem{Eterovic}
+S. Eterovi\'c,
+\doi{10.1007/s00208-024-03082-6}{Generic solutions of equations
+involving the modular \(j\) function}, \emph{Math. Ann.}
+\textbf{391} (2025), no.~4, 6401--6449.
+
+\bibitem{GK}
+Z. Gao and B. Klingler,
+\doi{10.1007/s00208-023-02614-w}{The Ax--Schanuel conjecture for
+variations of mixed Hodge structures}, \emph{Math. Ann.}
+\textbf{388} (2024), no.~4, 3847--3895.
+
+\bibitem{Goel}
+D. Goel,
+\href{https://github.com/david44hello/paper_nesterenko-five-number-conjecture-modular-schanuel}{Nesterenko's
+(2001) Four-of-Five Conjecture Is True, and in Fact Five of Six with
+\(\pi\)}, preprint, December 2026.
+
+\bibitem{HL}
+H. A. Hamm and L\^e D\~ung Tr\'ang,
+\doi{10.24033/bsmf.2023}{Lefschetz theorems on quasi-projective
+varieties}, \emph{Bull. Soc. Math. France} \textbf{113} (1985), 123--142.
+
+\bibitem{HMS}
+A. Huber and S. M\"uller-Stach,
+\doi{10.1007/978-3-319-50926-6}{\emph{Periods and Nori Motives}},
+Ergebnisse der Mathematik und ihrer Grenzgebiete, 3rd series,
+\textbf{65}, Springer, 2017.
+
+\bibitem{HW}
+A. Huber and G. W\"ustholz,
+\doi{10.1017/9781009019729}{\emph{Transcendence and Linear Relations
+of 1-Periods}}, Cambridge University Press, 2022.
+Numbering follows the
+\href{https://home.mathematik.uni-freiburg.de/arithgeom/preprints/huber-einsmotive.pdf}{authors' text}.
+
+\bibitem{Jouanolou}
+J.-P. Jouanolou,
+\doi{10.1007/BFb0067063}{Une suite exacte de Mayer--Vietoris en
+\(K\)-th\'eorie alg\'ebrique}, in \emph{Algebraic \(K\)-Theory I},
+Lecture Notes in Math. \textbf{341}, Springer, 1973, 293--316.
+
+\bibitem{LL}
+C. D. Long and A.-A. Le Blanc, A relative Schanuel theorem over
+fields of periods, \href{https://hexagonmath.org/2612.01535v1}{Hexagon
+2612.01535v1}, December 2026.
+
+\bibitem{P03}
+OpenAI, \oaipaper{Monodromy-and-algebraic-relations-among-periods}{Monodromy and algebraic relations among periods},
+preprint, December~11, 2026 release, commit in \cite{OAIcode}.
+
+\bibitem{P04}
+OpenAI, \oaipaper{Schanuels-conjecture}{Schanuel's conjecture},
+preprint, December~11, 2026 release, commit in \cite{OAIcode}.
+
+\bibitem{P05}
+OpenAI, \oaipaper{The-Mumford-Tate-conjecture-for-abelian-varieties}{The Mumford--Tate conjecture for abelian varieties},
+preprint, December~11, 2026 release, commit in \cite{OAIcode}.
+
+\bibitem{P06}
+OpenAI, \oaipaper{Algebraic-independence-of-odd-zeta-values}{Algebraic independence of odd zeta values},
+preprint, December~11, 2026 release, commit in \cite{OAIcode}.
+
+\bibitem{P11}
+OpenAI, \oaipaper{Effective-Zilber-Pink-for-mixed-Shimura-varieties}{Effective Zilber--Pink for mixed Shimura varieties},
+preprint, December~11, 2026, commit in \cite{OAIcode}.
+
+\bibitem{OAIcode}
+OpenAI, \href{https://github.com/openai/math/tree/\revision}{\texttt{openai/math}}.
+The preprints of December~11, 2026 and the four source files cited
+in Section~\ref{sec:scope} are pinned to commit
+\href{https://github.com/openai/math/commit/\revision}{\texttt{\revision}}.
+
+\bibitem{Saito}
+M. Saito, \doi{10.2977/prims/1195171082}{Mixed Hodge modules},
+\emph{Publ. Res. Inst. Math. Sci.} \textbf{26} (1990), no.~2, 221--333.
+
+\bibitem{Sebbar}
+A. Sebbar, Zeros of \(E_2\), quasi-periods, and Schwarz maps,
+\arxiv{2610.30025}.
+
+\bibitem{Waldschmidt}
+M. Waldschmidt,
+\doi{10.46298/hrj.2026.15601}{Schanuel property for elliptic and
+quasi-elliptic functions},
+\emph{Hardy--Ramanujan J.} \textbf{48} (2025), 2026.
+
+\bibitem{Zagier}
+D. Zagier, \doi{10.1007/978-3-540-74119-0_1}{Elliptic modular forms
+and their applications}, in \emph{The 1-2-3 of Modular Forms},
+Universitext, Springer, 2008, 1--103.
+
+\end{thebibliography}
+\end{document}

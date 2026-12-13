@@ -1,0 +1,9 @@
+*.log
+*.aux
+*.out
+__pycache__/
+*.pyc
+.DS_Store
+release/
+*_LOCAL_ONLY*
+POSTPUB*
