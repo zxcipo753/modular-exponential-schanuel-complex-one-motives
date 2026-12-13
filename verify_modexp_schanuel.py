@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Exact finite checks for the accompanying paper. No transcendence oracle.
 
-The two modes reconstruct a common certificate. Only serialization,
-input fixtures, elementary arithmetic and the rejection suite are shared.
+The modes share fixtures, arithmetic, validation predicates, mutation tests
+and serialization. They recompute the algebraic, divisor and Laurent data
+by different methods. The generator lists and residual vectors are inputs.
+No analytic existence, descent or period inequality is certified here.
 """
 import argparse
 from fractions import Fraction as Q
@@ -10,6 +12,11 @@ from hashlib import sha256
 from itertools import combinations, combinations_with_replacement, permutations, product
 import json
 from math import comb, gcd, prod
+
+
+EXPECTED_BYTES = 38840
+EXPECTED_CONTROLS = 81
+EXPECTED_SHA256 = "4863e6917b03eb40385a33fb18e28cec702c14296ad3aac7c2632dcd707e19e7"
 
 
 def require(condition, message):
@@ -275,7 +282,8 @@ def other_grid(a, h, u, theta, omega, tau):
     j = qdiv(1728 * g2 ** 3, g2 ** 3 - 27 * g3 ** 2)
     dj = qdiv(18 * j * g3, g2 * scale ** 2)
     r = qdiv(-dj, j)
-    d2j = qdiv(2 * dj ** 2, 3 * j) + qdiv(6 * j * g2, scale ** 4) - qdiv(2 * dj * eta, theta * scale)
+    d2j = (qdiv(2 * dj ** 2, 3 * j) + qdiv(6 * j * g2, scale ** 4)
+           - qdiv(2 * dj * eta, theta * scale))
     aa = qdiv(j * r ** 2, j - 1728)
     hh = aa * r
     uu = qdiv(4 * r ** 2 + 3 * aa - qdiv(6 * d2j, j), r)
@@ -339,8 +347,222 @@ def other_radical(p, q, residual):
     return [w, gram_rank(images), z, 4 + w + z]
 
 
-def primary_obstruction(m):
-    # Direct relation basis on the 2 by m array.
+# Formal Laurent series at z=0. A pair (r, a) represents z^r sum a_i z^i,
+# through six places after its leading term. The coefficients are polynomials
+# over Q. Letters g,h stand for g2,g3, a,b for wp(q),wp'(q), x,y for
+# wp(jq),wp'(jq), and t,u for the corresponding zeta values.
+PRECISION = 7
+
+
+class Poly(dict):
+    """Sparse commutative polynomials, with sorted words as monomials."""
+
+    def __add__(self, other):
+        out = Poly(self)
+        for word, c in polynomial(other).items():
+            out[word] = out.get(word, 0) + c
+            if not out[word]:
+                del out[word]
+        return out
+
+    __radd__ = __add__
+
+    def __neg__(self):
+        return Poly({k: -v for k, v in self.items()})
+
+    def __sub__(self, other):
+        return self + (-other)
+
+    def __mul__(self, other):
+        out = Poly()
+        for a, x in self.items():
+            for b, y in polynomial(other).items():
+                word = "".join(sorted(a + b))
+                out[word] = out.get(word, 0) + x * y
+        return Poly({k: v for k, v in out.items() if v})
+
+    __rmul__ = __mul__
+
+
+def polynomial(x):
+    if isinstance(x, Poly):
+        return x
+    return Poly({"": Q(x)}) if x else Poly()
+
+
+G2, G3, XQ, YQ, XJ, YJ, ZQ, ZJ = (Poly({s: Q(1)}) for s in "ghabxytu")
+
+
+def laurent_product(left, right):
+    r, a = left
+    s, b = right
+    return r + s, mul(a, b, PRECISION)
+
+
+def laurent_ratio(top, bottom):
+    r, a = top
+    s, b = bottom
+    require(polynomial(b[0]) == {"": 1}, "division by a monic Laurent series")
+    unit_part = []
+    for i, value in enumerate(a):
+        unit_part.append(polynomial(value) - sum(b[j] * unit_part[i - j]
+                                                 for j in range(1, i + 1)))
+    return r - s, unit_part
+
+
+def dilate(series, factor):
+    r, a = series
+    return r, [x * (Q(factor) ** (r + i)) for i, x in enumerate(a)]
+
+
+def from_log_derivative(coeffs, leading=1):
+    # z A'(z) = (sum coeffs[i] z^i) A(z); the constant fixes the order.
+    a = [Q(leading)]
+    for n in range(1, PRECISION):
+        a.append(sum(coeffs[i] * a[n - i] for i in range(1, n + 1)) * Q(1, n))
+    return coeffs[0], a
+
+
+def shifted_sigma(x, y, t):
+    # S_c = sigma(c+z)/sigma(c). Generate wp(c+z) by wp''=6 wp^2-g2/2.
+    w = [x, y]
+    for i in range(PRECISION - 4):
+        rhs = 6 * conv(w, w, i) - (G2 * Q(1, 2) if i == 0 else 0)
+        w.append(rhs * Q(1, (i + 1) * (i + 2)))
+    return from_log_derivative([0, t] + [-v * Q(1, i + 1) for i, v in enumerate(w)])
+
+
+def primary_laurent():
+    # Start from sigma. Obtain zeta by division and V by substituting 2z.
+    # Thus zeta = 1/z - g2*z^3/60 - g3*z^5/140 + O(z^7).
+    sigma = (1, [1, 0, 0, 0, -G2 * Q(1, 240), 0, -G3 * Q(1, 840)])
+    derivative = (0, [(i + 1) * x for i, x in enumerate(sigma[1])])
+    zeta = laurent_ratio(derivative, sigma)
+    sq = shifted_sigma(XQ, YQ, ZQ)
+    sj = shifted_sigma(XJ, YJ, ZJ)
+    exponential = from_log_derivative([0, -ZQ, 0, 0, 0, 0, 0])
+    f = laurent_ratio(laurent_product(sq, exponential), sigma)
+    v = laurent_ratio(dilate(f, 2), laurent_product(f, f))
+    out = {"sigma": sigma, "zeta": zeta, "f": f, "V": v}
+    numerator, denominator = sj, sq
+    for j in range(2, 9):
+        numerator = laurent_product(numerator, sigma)
+        denominator = laurent_product(denominator, sq)
+        out["U%d" % j] = laurent_ratio(numerator, denominator)
+    return out
+
+
+def other_laurent():
+    # Integrate -wp at zero. At c use Taylor derivatives of wp, then
+    # assemble logarithmic derivatives directly, with no sigma quotients.
+    wp = [1, 0, 0, 0, G2 * Q(1, 20), 0, G3 * Q(1, 28)]
+    zeta = [1, 0] + [-wp[n] * Q(1, n - 1) for n in range(2, PRECISION)]
+
+    def regular(x, y):
+        second = 6 * x * x - G2 * Q(1, 2)
+        return [0, 0, -x, -y * Q(1, 2), -second * Q(1, 6),
+                -x * y * Q(1, 2), -(y * y + x * second) * Q(1, 10)]
+
+    def integrate(logarithmic, leading=1):
+        # Exponentiate the integrated regular part by truncated powers.
+        log_unit = [0] + [c * Q(1, i) for i, c in enumerate(logarithmic[1:], 1)]
+        term = [leading] + [0] * (PRECISION - 1)
+        value = term
+        for i in range(1, PRECISION):
+            term = [x * Q(1, i) for x in mul(term, log_unit, PRECISION)]
+            value = [x + y for x, y in zip(value, term)]
+        return logarithmic[0], value
+
+    # z f_c'/f_c = z(zeta(c+z)-zeta(c)) - z zeta(z).
+    a = [b - c for b, c in zip(regular(XQ, YQ), zeta)]
+    b = [v - w for v, w in zip(regular(XJ, YJ), zeta)]
+    doubling = [(2 ** i - 2) * c for i, c in enumerate(a)]
+    out = {"sigma": integrate(zeta), "zeta": (-1, zeta),
+           "f": integrate(a),
+           "V": integrate(doubling, Q(2) ** a[0])}
+    for j in range(2, 9):
+        corrected = [s - j * t for s, t in zip(b, a)]
+        corrected[1] += ZJ - j * ZQ
+        out["U%d" % j] = integrate(corrected)
+    return out
+
+
+def pack_laurent(series):
+    result = {}
+    for name, (order, coefficients) in series.items():
+        require(len(coefficients) == PRECISION, "Laurent precision")
+        result[name] = [order, [{word: reduced(v) for word, v in polynomial(c).items()}
+                                for c in coefficients]]
+    return result
+
+
+# Write H for a chosen half of Q. A point (a,b,c) is aH plus the
+# two E[2] generators with coefficients b,c in Z/2. Q is nontorsion.
+ORIGIN = (0, 0, 0)
+MINUS_Q = (-2, 0, 0)
+
+
+def add_point(divisor, point, multiplicity):
+    divisor[point] = divisor.get(point, 0) + multiplicity
+    if not divisor[point]:
+        del divisor[point]
+
+
+def balance(divisor):
+    # Abel's criterion: degree zero and weighted sum equal to the identity.
+    sums = [sum(pt[i] * v for pt, v in divisor.items()) for i in range(3)]
+    return [sum(divisor.values()), sums[0], sums[1] % 2, sums[2] % 2]
+
+
+def primary_divisors():
+    # Pull back [-Q]-[0] by [2], then subtract twice the original divisor.
+    v = {}
+    for (a, b, c), multiplicity in ((MINUS_Q, 1), (ORIGIN, -1)):
+        require(b == c == 0 and a % 2 == 0, "half in the chosen group")
+        for u, w in product(range(2), repeat=2):
+            add_point(v, (exact(a, 2), u, w), multiplicity)
+        add_point(v, (a, b, c), -2 * multiplicity)
+    out = {"V": v}
+    for j in range(2, 9):
+        out["U%d" % j] = {(-2 * j, 0, 0): 1, ORIGIN: j - 1, MINUS_Q: -j}
+    return out
+
+
+def other_divisors():
+    # Compute the local order of f_q(2z)/f_q(z)^2 point by point.
+    def order(point):
+        return int(point == MINUS_Q) - int(point == ORIGIN)
+
+    v = {}
+    for pt in product(range(-2, 1), range(2), range(2)):
+        doubled = (2 * pt[0], 0, 0)
+        value = order(doubled) - 2 * order(pt)
+        if value:
+            v[pt] = value
+    out = {"V": v}
+    # Telescope the divisors of the successive addition quotients.
+    u = {}
+    for j in range(2, 9):
+        for index, sign in [(j, 1), (0, 1), (j - 1, -1), (1, -1)]:
+            add_point(u, (-2 * index, 0, 0), sign)
+        out["U%d" % j] = u.copy()
+    return out
+
+
+def pack_divisors(divisors):
+    return {name: {"terms": [list(p) + [v] for p, v in sorted(d.items())],
+                   "balance": balance(d)} for name, d in divisors.items()}
+
+
+# Inputs to the two generator counts, not tests of algebraic independence.
+BASE_GENERATORS = ("p", "q", "wp(p)", "wp(q)", "zeta(p)", "zeta(q)", "f_q(p)")
+CM_GENERATORS = BASE_GENERATORS + ("f_a(2p)",)
+CM_WEIGHTS = (7, 14)
+CM_MULTIPLES = tuple(2 * j for j in range(2, 7))
+
+
+def primary_obstruction(m, residue):
+    # Compute both kernel ranks from an explicit basis on the 2 by m array.
     row = [i * j for i in (1, 2) for j in range(1, m + 1)]
     ker = [[int(i == j) - int(i == 0) * row[j] for i in range(2 * m)]
            for j in range(1, 2 * m)]
@@ -348,20 +570,12 @@ def primary_obstruction(m):
     require(gauss(ker) == len(row) - 1, "full kernel")
     proj = gauss([v[m + 1:] for v in ker])
     supported = m - 1 - gauss([row[m + 1:]])
-    # Residues at primitive division points of orders 2,...,m.
-    residues = [[Q(1, j) if j % i == 0 else Q(0)
-                 for j in range(2, m + 1)] for i in range(2, m + 1)]
-    # In U_j the entries are (multiplicity, shift by q), with argument z.
-    checks = []
-    for j in range(2, m + 1):
-        factors = [(1, j), (j - 1, 0), (-j, 1)]
-        total = sum(a for a, b in factors)
-        shift = sum(a * b for a, b in factors)
-        # Serre exponential exponents in p*zeta(jq), p*zeta(q).
-        cancel = [2 - 2, -2 * j + 2 * j]
-        checks.append([total, shift, j - 1, 2 * j] + cancel)
-    return [gauss([row]), proj, supported, gauss(residues), 2 * (1 + 1) + 1 + proj,
-            len(("p", "q", "xp", "xq", "zp", "zq", "f")), checks]
+    # At a primitive point of order i>1 only zeta(jq) can have a pole.
+    # Its local parameter is j times the original one.
+    poles = [[qdiv(residue, j) if j % i == 0 else Q(0)
+              for j in range(2, m + 1)] for i in range(2, m + 1)]
+    return [gauss([row]), proj, supported, gauss(poles), 4 + gauss([row]) + proj,
+            len(BASE_GENERATORS), [list(map(reduced, r)) for r in poles]]
 
 
 def other_obstruction(m):
@@ -371,55 +585,77 @@ def other_obstruction(m):
     b = gram_rank([weight[:m + 1]])
     c = gram_rank([weight[m + 1:]])
     dim = (2 * m - a) - (m + 1 - b)
-    # Build f_{jq}/f_q^j by multiplying j-1 successive addition quotients.
-    div = [0] * (m + 1)
-    zeta = [0] * (m + 1)
-    checks = []
-    for j in range(2, m + 1):
-        for i, coeff in [(j, 1), (0, 1), (j - 1, -1), (1, -1)]:
-            div[i] += coeff
-            if i:
-                zeta[i] -= 2 * coeff
-        adjusted = zeta[:]
-        adjusted[j] += 2
-        adjusted[1] -= 2 * j
-        require(not any(adjusted), "telescoping zeta coefficients")
-        checks.append([sum(div), sum(i * v for i, v in enumerate(div)), div[0],
-                       -2 * div[1], adjusted[j], adjusted[1]])
-    # Primitive pole matrix is upper triangular with nonzero diagonal.
-    scaled = [[int(j % i == 0) for j in range(2, m + 1)] for i in range(2, m + 1)]
-    poles = gram_rank(scaled)
-    return [a, dim, m - 1 - c, poles, 4 + a + dim, 2 * 3 + a, checks]
+    # In a cyclic group of order i advance one step at a time, counting
+    # hits at zero. Dividing column j by j recovers the residue matrix.
+    scaled = []
+    for i in range(2, m + 1):
+        position = 1
+        hits = []
+        for j in range(2, m + 1):
+            position = (position + 1) % i
+            hits.append(int(position == 0))
+        scaled.append(hits)
+    poles = [[reduced(Q(hit, j)) for j, hit in enumerate(r, 2)] for r in scaled]
+    return [a, dim, m - 1 - c, gram_rank(scaled), 4 + a + dim,
+            len(BASE_GENERATORS), poles]
+
+
+def primary_corrections(laurent):
+    # The linear coefficient of the unit in U_j is C_j. Read the two
+    # coefficients of the shift at 2p and the powers of V(p), f_q(p).
+    out = {}
+    for j in range(2, 9):
+        linear = laurent["U%d" % j][1][1]
+        require(set(linear) == {"t", "u"}, "linear sigma term")
+        power = -linear["t"]
+        out[str(j)] = [reduced(2 * linear["u"]), reduced(2 * linear["t"]),
+                       reduced(power), reduced(2 * power)]
+    return out
+
+
+def other_corrections():
+    # Telescope the exponential multipliers in the addition quotients
+    # f_{iq}(2p)/(f_{(i-1)q}(2p) f_q(2p)).
+    zeta = [0] * 9
+    out = {}
+    for j in range(2, 9):
+        for i, multiplicity in ((j, 1), (j - 1, -1), (1, -1)):
+            zeta[i] -= 2 * multiplicity
+        require(not any(zeta[2:j]), "intermediate multipliers")
+        out[str(j)] = list(map(reduced, (-zeta[j], -zeta[1], j, 2 * j)))
+    return out
 
 
 def primary_cm_kernel():
-    # Realification of Q(i)^2. Pull back the Poincare cross forms and
-    # their transposes along U -> 7U,14U and V,4iU,...,12iU.
-    p = [[[v, 0, 0, 0], [0, v, 0, 0]] for v in (7, 14)]
+    # Realify Q(i)^2 and pull back the cross forms and their transposes.
+    p = [[[v, 0, 0, 0], [0, v, 0, 0]] for v in CM_WEIGHTS]
     q = [[[0, 0, 1, 0], [0, 0, 0, 1]]] + [
-        [[0, -2 * j, 0, 0], [2 * j, 0, 0, 0]] for j in range(2, 7)]
+        [[0, -k, 0, 0], [k, 0, 0, 0]] for k in CM_MULTIPLES]
     rows = []
     for x, y in product(p, q):
         rows.append([sum(x[s][a] * y[s][b] + y[s][a] * x[s][b] for s in range(2))
                      for a in range(4) for b in range(4)])
-    ratios = [Q(2 * j, v) for j in range(2, 7) for v in (7, 14)]
+    ratios = [Q(k, v) for k in CM_MULTIPLES for v in CM_WEIGHTS]
     integral = sum(int(r.denominator == 1 or r.numerator == 1) for r in ratios)
-    return [gauss(rows), gauss(rows[-5:]), 5 - gauss(rows[-5:]), integral,
-            4 + gauss(rows) + 5, 7 + 1]
+    full, block = gauss(rows), gauss(rows[-len(CM_MULTIPLES):])
+    supported = len(CM_MULTIPLES) - block
+    return [full, block, supported, integral, 4 + full + supported, len(CM_GENERATORS)]
 
 
 def other_cm_kernel():
-    # Matrices of Hermitian forms recorded by their two diagonal
-    # entries and the real and imaginary parts of the off-diagonal.
+    # Hermitian product P^* Q + Q^* P for P=(w,0) and Q=(a+bi,c+di).
+    # The diagonal is twice the real part. Keep both off-diagonal components.
     forms = []
-    for w in (7, 14):
-        forms.append([0, 0, w, 0])
-        for j in range(2, 7):
-            forms.append([w * (2 * j - 2 * j), 0, 0, 0])
-    actual_maps = sum(int((2 * j) % w == 0 or w % (2 * j) == 0)
-                      for j in range(2, 7) for w in (7, 14))
-    a, b = gram_rank(forms), gram_rank(forms[-5:])
-    return [a, b, len(forms[-5:]) - b, actual_maps, 2 * 2 + 1 + 5, 2 * 3 + 2]
+    maps = [(0, 0, 1, 0)] + [(0, k, 0, 0) for k in CM_MULTIPLES]
+    for w in CM_WEIGHTS:
+        for a, b, c, d in maps:
+            forms.append([2 * w * a, 0, w * c, w * d])
+    actual_maps = sum(int(k % w == 0 or w % k == 0)
+                      for k in CM_MULTIPLES for w in CM_WEIGHTS)
+    full = gram_rank(forms)
+    block = gram_rank(forms[-len(CM_MULTIPLES):])
+    count = len(CM_MULTIPLES) - block
+    return [full, block, count, actual_maps, 4 + full + count, len(CM_GENERATORS)]
 
 
 def primary_jet_counts():
@@ -518,200 +754,463 @@ GRID = [(a, h, u, t, w, 3) for a, h, u, t, w in
         if a ** 3 != h ** 2]
 
 
-def verdict(condition, reason):
-    if condition:
-        return True, ""
-    return False, reason
-
-
-def compare(expected, proposed, reason):
-    return verdict(expected == proposed, reason)
-
-
-def cusp_chart(a, h):
-    return verdict(a and h and a ** 3 != h ** 2, "singular or ramified elliptic chart")
-
-
-def legendre(omega, omega2, eta, eta2, theta):
-    return verdict(omega2 * eta - omega * eta2 == theta, "period orientation")
-
-
-def ramanujan(u, a, h, sign, coefficient, last):
-    for i in range(len(u)):
-        if 12 * i * u[i] != conv(u, u, i) - a[i]:
-            return False, "weight two equation"
-        if coefficient * i * a[i] != conv(u, a, i) + sign * h[i]:
-            return False, "weight four equation"
-        if 2 * i * h[i] != conv(u, h, i) + last * conv(a, a, i):
-            return False, "weight six equation"
-    return True, ""
-
-
-def log_frame(rows):
-    return verdict(abs(det(rows)) == 1, "integral change of lattice")
-
-
-def subspace(rows, required, rank):
-    return verdict(rank(rows + required) == rank(rows), "lost tangent directions")
+# Predicates used on both computed data and deliberately altered inputs.
+# None treats a certificate entry as its own expected value.
+def dimension_laws(mods, logs, row):
+    with_tate, absolute, relative, rank, overlap = row
+    # Quotient ranks by adjoining the specified fixed basis in the source.
+    classes = set(mods)
+    modular = sum({"T": 3, "A": 3, "C": 1, "O": 0}[s[0]] for s in classes)
+    fixed = sum({"T": 0, "A": 3, "C": 1, "O": 0}[s[0]] for s in classes)
+    return (rank == gauss(logs)
+            and overlap == 1 + rank - gauss([T] + logs)
+            and absolute - rank == modular
+            and with_tate - absolute == 1 - overlap
+            and relative == modular - fixed + gauss([T, L2, L3] + logs) - 3)
 
 
 def primitive_row(row):
     d = 0
     for x in row:
         d = gcd(d, x)
-    return verdict(d == 1, "unsaturated rank-one relation lattice")
+    return d == 1
 
 
-def graded_compatibility(terms, rank):
+def unimodular(rows):
+    return abs(det(rows)) == 1
+
+
+def ramanujan(u, a, h, sign, coefficient, last):
+    for i in range(len(u)):
+        if 12 * i * u[i] != conv(u, u, i) - a[i]:
+            return False
+        if coefficient * i * a[i] != conv(u, a, i) + sign * h[i]:
+            return False
+        if 2 * i * h[i] != conv(u, h, i) + last * conv(a, a, i):
+            return False
+    return True
+
+
+def modular_jets(delta, j, dj, d2j, a):
+    n = ORDER + 1
+    return (delta[0] == 1 and mul(delta, j, n) == mul(a, mul(a, a, n), n)
+            and all(dj[i] == (i - 1) * j[i] and d2j[i] == (i - 1) * dj[i]
+                    for i in range(n)))
+
+
+def ordinary_chart(a, h):
+    return a != 0 and h != 0 and a ** 3 != h ** 2
+
+
+def elliptic_laws(params, values):
+    a, h, u, th, w, tau = params
+    j, first, second, jac, g2, g3, eta, eta2 = values
+    # Here first and second are ordinary derivatives. Clear denominators.
+    return (ordinary_chart(a, h) and w * (tau * eta - eta2) == th
+            and 12 * w * eta == -th ** 2 * u
+            and 12 * w ** 4 * g2 == th ** 4 * a
+            and 216 * w ** 6 * g3 == -th ** 6 * h
+            and j * (a ** 3 - h ** 2) == 1728 * a ** 3
+            and a * first == -th * j * h
+            and 6 * a ** 2 * second == th ** 2 * j * (4 * h ** 2 + 3 * a ** 3 - u * h * a)
+            and jac != 0 and 6 * jac * a ** 3 * (a ** 3 - h ** 2) == -(j * h) ** 3)
+
+
+def period_square(w2, j, first, th, g2, g3):
+    return 18 * j * g3 * w2 == th * first * g2
+
+
+def radical_laws(inputs, row):
+    # Evaluate the quadratic forms (P.v)(Q.v) on axes and their pairwise
+    # sums; polarization determines all coefficients over Q.
+    p, q, residual = inputs
+    d = len((p + q)[0]) if p or q else 0
+    vectors = [unit(i, d) for i in range(d)]
+    pairs = combinations(vectors, 2)
+    vectors += [tuple(x + y for x, y in zip(a, b)) for a, b in pairs]
+
+    def evaluate(form, v):
+        return sum(x * y for x, y in zip(form, v))
+
+    values = [[evaluate(a, v) * evaluate(b, v) for a in p for b in q] for v in vectors]
+    w, bracket, z, mt = row
+    return (w == 2 * gauss(p + q) and bracket == gauss(values)
+            and z == gauss(values + residual) and mt == 4 + w + z)
+
+
+def graded_compatibility(terms, capacity):
     v, bracket, total, mt = terms
-    return verdict(0 <= bracket <= total and v >= 0 and v % 2 == 0
-                   and total <= rank and mt == 4 + v + total, "weight filtration")
+    return (0 <= bracket <= total <= capacity and v >= 0 and v % 2 == 0
+            and mt == 4 + v + total)
 
 
-def censor(certificate, rank):
-    """Record a mutation only if the original passes and the mutation fails."""
+def contains(rows, required):
+    return gauss(rows + required) == gauss(rows)
+
+
+def dimension_of_sum(left, right, claimed):
+    return gauss(left + right) == claimed
+
+
+def jet_laws(row):
+    h, rank, n, small, weighted, full = row
+    # Count all multi-indices in the indicated truncation, including ().
+    sizes = [comb(rank + i - 1, rank) for i in range(1, n + 1)]
+    return (0 <= rank < h and small == sizes[-1] and weighted == sum(sizes)
+            and full == comb(h + n - 1, h) and small <= full)
+
+
+def gap_laws(row):
+    h, upper, d, n, q, codim, margin = row
+    return (q == comb(d + h, h) and codim == comb(n + h - 1, h)
+            and margin == (n - upper * d) * q - codim and margin > 0)
+
+
+def kummer_law(params, entry):
+    th, z, y, dz, dy = params
+    return th * y * entry + y * dz == dy
+
+
+def period_budget(d, h, known, cost):
+    # Charge two scalars for each unfilled pair. A known determinant
+    # constrains a remaining pair only when at least one is still missing.
+    return 0 <= h <= d and cost >= 0 and cost + min(known, d - h) == 2 * (d - h)
+
+
+def obstruction_laws(m, row):
+    full, projection, supported, rank, lower, upper, entries = row
+    # The initial nonzero column can absorb any prescribed projection.
+    # The supported restriction has one nonzero equation.
+    return (full == 1 and projection == m - 1 and supported + 1 == projection
+            and rank == m - 1 and lower == 4 + full + projection
+            and upper == len(BASE_GENERATORS) and len(entries) == m - 1
+            and all(len(r) == m - 1 and all(j * Q(*x) == int(j % i == 0)
+                    for j, x in enumerate(r, 2)) for i, r in enumerate(entries, 2)))
+
+
+def strict_deficit(lower, generators):
+    return lower > len(generators)
+
+
+def cm_laws(weights, multiples, conjugate, row):
+    full, block, supported, integral, lower, upper = row
+    # Scalar test on the first factor. The Rosati involution sends i to -i.
+    vanishes = all(w * k + w * conjugate * k == 0 for w in weights for k in multiples)
+    cross = int(any(weights))
+    maps = sum(gcd(w, k) == min(w, k) for w in weights for k in multiples)
+    return (full == cross + int(not vanishes) and block == int(not vanishes)
+            and supported + block == len(multiples) and maps == integral
+            and lower == 4 + full + supported and upper == len(CM_GENERATORS))
+
+
+def serre_identity(j, row):
+    # Expand e^t f_{jq}(2p) / (U_j(2p) V(p)^v f_q(p)^r).
+    # Keys (a,b) denote sigma(ap+bq)/sigma(bq) for b>0, sigma(ap) for b=0.
+    cj, c1, v, r = [Q(*x) for x in row]
+    factors = {}
+    exponential = {j: cj, 1: c1}
+
+    def serre(a, b, power):
+        add_point(factors, (a, b), power)
+        add_point(factors, (a, 0), -power)
+        add_point(exponential, b, -a * power)
+
+    serre(2, j, 1)
+    for b, power in ((j, 1), (0, j - 1), (1, -j)):
+        add_point(factors, (2, b), -power)
+    serre(2, 1, -v)
+    serre(1, 1, 2 * v)
+    serre(1, 1, -r)
+    return not factors and not exponential
+
+
+def principal(divisor):
+    return balance(divisor) == [0, 0, 0, 0]
+
+
+def doubling_fibers(divisor):
+    # Undo the subtraction of 2D. Each fiber of [2] must consist of
+    # four distinct points, all with the same prescribed multiplicity.
+    pullback = divisor.copy()
+    add_point(pullback, ORIGIN, -2)
+    add_point(pullback, MINUS_Q, 2)
+    targets = {ORIGIN: -1, MINUS_Q: 1}
+    return (len(pullback) == 8
+            and all(b in (0, 1) and c in (0, 1) and targets.get((2 * a, 0, 0)) == value
+                    for (a, b, c), value in pullback.items()))
+
+
+def normalization(divisor, series, scale):
+    order, coeffs = series
+    return order == divisor.get(ORIGIN, 0) and polynomial(coeffs[0]) == {"": Q(1, scale)}
+
+
+def origin_laws(sigma, zeta):
+    # sigma'=zeta*sigma, with zeta'=-wp fixing the signs independently.
+    s, a = sigma
+    t, b = zeta
+    wp = [1, 0, 0, 0, G2 * Q(1, 20), 0, G3 * Q(1, 28)]
+    return (s == 1 and t == -1 and polynomial(a[0]) == polynomial(b[0]) == {"": 1} and not b[1]
+            and all(polynomial((n + 1) * a[n]) == polynomial(conv(b, a, n))
+                    and polynomial((1 - n) * b[n]) == polynomial(wp[n])
+                    for n in range(PRECISION)))
+
+
+def changed(row, index, value):
+    result = list(row)
+    result[index] = value
+    return result
+
+
+def mutation_tests(data, divisors, series):
+    """Run the same mathematical predicate on two distinct sets of arguments."""
     controls = {}
 
-    def record(name, good, bad):
-        require(name not in controls, "duplicate negative control")
-        require(good == (True, "") and bad[0] is False and bool(bad[1]), name)
-        controls[name] = bad[1]
+    def test(name, predicate, reference, altered):
+        require(name not in controls and tuple(reference) != tuple(altered),
+                "bad mutation: " + name)
+        require(predicate(*reference) is True, "failed reference: " + name)
+        require(predicate(*altered) is False, "accepted mutation: " + name)
+        controls[name] = predicate.__name__
 
-    def reject(name, truth, altered, reason):
-        record(name, compare(truth, truth, reason), compare(truth, altered, reason))
+    # Change the mathematical input while keeping the computed row, or
+    # corrupt a claimed dimension and test all the rank equations afresh.
+    def dimension_test(name, i, j, mods=None, logs=None, claim=None):
+        row = data["dimensions"][i * len(LOGS) + j]
+        ref = (MODS[i], LOGS[j], row)
+        bad = (MODS[i] if mods is None else mods, LOGS[j] if logs is None else logs,
+               row if claim is None else changed(row, *claim))
+        test(name, dimension_laws, ref, bad)
 
-    d = certificate["dimensions"]
+    dimension_test("algebraic_noncm_over_all_periods", 2, 0, claim=(2, 2))
+    dimension_test("algebraic_endpoint_over_all_periods", 0, 2, logs=[X])
+    dimension_test("cm_counted_as_free_sl2", 3, 0, mods=["A1"])
+    dimension_test("invisible_zero_invariant", 4, 0, mods=["C0"])
+    dimension_test("visible_square_lattice_omitted", 3, 0, mods=[])
+    dimension_test("cm_field_counted_twice", 6, 0, mods=["C1", "C2", "C3"])
+    dimension_test("zero_hides_visible_isogeny_class", 7, 0, mods=["O0"])
+    dimension_test("isogenous_pair_as_product", 5, 0, mods=["T1", "T2"])
+    dimension_test("transcendental_j_omitted", 1, 0, mods=["A1"])
+    dimension_test("two_independent_determinants", 8, 0, claim=(0, 12))
+    dimension_test("dependent_logarithms", 0, 6, logs=[X, Y])
+    dimension_test("theta_as_fresh_kummer", 0, 1, logs=[L2])
+    dimension_test("delete_theta_already_in_span", 0, 7, claim=(1, 1))
+    dimension_test("discard_prime_log_absolute", 0, 2, logs=[])
+    dimension_test("count_free_log_plus_fixed_shift", 0, 8, logs=[X, combine((1, X), (1, Y))])
+    dimension_test("multiplicative_independence_mod_torsion_only", 0, 13,
+                   claim=(2, gauss(LOGS[13])))
+    dimension_test("all_zero_log_contributes", 0, 11, logs=[Z])
+    dimension_test("missing_tate_in_empty_system", 0, 0, claim=(0, 0))
+    test("nonunimodular_kummer_change", unimodular, ([[1, 1], [0, 1]],), ([[1, 1], [0, 2]],))
+    test("nonsaturated_relation", primitive_row, ([2, -3],), ([4, -6],))
 
-    def dims(i, j):
-        return d[i * len(LOGS) + j]
+    u, a, h, delta, j, dj, d2j = data["series"]
+    ode = (u, a, h, -1, 3, -1)
+    test("wrong_ramanujan_sign", ramanujan, ode, changed(ode, 3, 1))
+    test("wrong_weight_four_factor", ramanujan, ode, changed(ode, 4, 2))
+    test("wrong_weight_six_square", ramanujan, ode, changed(ode, 5, 1))
+    test("corrupt_weight_two_coefficient", ramanujan, ode, changed(ode, 0, changed(u, 7, u[7] + 1)))
+    jets = (delta, j, dj, d2j, a)
+    unshifted = [i * x for i, x in enumerate(j)]
+    test("forget_j_pole_shift", modular_jets, jets, changed(jets, 2, unshifted))
+    test("forget_second_derivative", modular_jets, jets, changed(jets, 3, dj))
+    test("omit_discriminant_unit", modular_jets, jets, changed(jets, 0, [1728 * v for v in delta]))
+    test("divide_at_j_zero", ordinary_chart, (1, 2), (0, 2))
+    test("divide_at_j_1728", ordinary_chart, (1, 2), (2, 0))
+    test("singular_cubic", ordinary_chart, (1, 2), (4, 8))
 
-    reject("algebraic_noncm_over_all_periods", dims(2, 0)[2], 3, "fixed elliptic matrix")
-    reject("algebraic_endpoint_over_all_periods", dims(0, 2)[2], 1, "fixed logarithm")
-    reject("cm_counted_as_free_sl2", dims(3, 0)[1], 3, "CM torus")
-    reject("invisible_zero_invariant", dims(4, 0)[1], 1, "both derivatives vanish")
-    reject("visible_square_lattice_omitted", dims(3, 0)[1], 0, "nonzero second derivative")
-    reject("cm_field_counted_twice", dims(6, 0)[1], 3, "one norm-one line per field")
-    reject("zero_hides_visible_isogeny_class", dims(7, 0)[1], 0, "nonzero representative")
-    reject("isogenous_pair_as_product", dims(5, 0)[2], 6, "diagonal Lie algebra")
-    reject("transcendental_j_omitted", dims(1, 0)[2], 0, "moving modular rank")
-    reject("two_independent_determinants", dims(8, 0)[0], 12, "common determinant")
-    reject("dependent_logarithms", dims(0, 6)[3], 2, "rational logarithm rank")
-    reject("theta_as_fresh_kummer", dims(0, 1)[0], 2, "split Kummer class")
-    reject("delete_theta_already_in_span", dims(0, 7)[1], 1, "overlap with Tate")
-    reject("discard_prime_log_absolute", dims(0, 2)[1], 0, "absolute logarithm rank")
-    reject("count_free_log_plus_fixed_shift", dims(0, 8)[2], 2, "relative rank")
-    reject("multiplicative_independence_mod_torsion_only", dims(0, 13)[2], dims(0, 13)[3],
-           "algebraic endpoint quotient")
-    reject("all_zero_log_contributes", dims(0, 11)[3], 1, "zero relation")
-    reject("missing_tate_in_empty_system", dims(0, 0)[0], 0, "adjoined Tate line")
-    record("nonunimodular_kummer_change", log_frame([[1, 1], [0, 1]]),
-           log_frame([[1, 1], [0, 2]]))
-    record("nonsaturated_relation", primitive_row([2, -3]), primitive_row([4, -6]))
-    u, a, h, delta, j, dj, d2j = certificate["series"]
-    good = ramanujan(u, a, h, -1, 3, -1)
-    record("wrong_ramanujan_sign", good, ramanujan(u, a, h, 1, 3, -1))
-    record("wrong_weight_four_factor", good, ramanujan(u, a, h, -1, 2, -1))
-    record("wrong_weight_six_square", good, ramanujan(u, a, h, -1, 3, 1))
-    record("corrupt_weight_two_coefficient", good, ramanujan(u[:7] + [u[7] + 1] + u[8:],
-                                                            a, h, -1, 3, -1))
-    reject("forget_j_pole_shift", dj, [i * x for i, x in enumerate(j)], "shifted D")
-    reject("forget_second_derivative", d2j, dj, "D squared")
-    reject("omit_discriminant_unit", delta[0], 1728, "normalized cusp coefficient")
-    record("divide_at_j_zero", cusp_chart(1, 2), cusp_chart(0, 2))
-    record("divide_at_j_1728", cusp_chart(1, 2), cusp_chart(2, 0))
-    record("singular_cubic", cusp_chart(1, 2), cusp_chart(4, 8))
-    for args, row in zip(GRID, certificate["elliptic"]):
-        a0, h0, u0, th, w, tau = args
-        if (a0, h0, u0, th, w) == (3, -3, -4, 7, 3):
-            jj, first, second, jac, g2, g3, e1, e2 = [Q(*x) for x in row]
-            ok = legendre(w, w * tau, e1, e2, th)
-            record("legendre_wrong_orientation", ok, legendre(w, w * tau, e1, e2, -th))
-            record("quasiperiod_missing_inverse", ok, legendre(w, w * tau, e1, tau * e1 - th, th))
-            reject("weierstrass_g3_sign", g3, Q(h0 * th ** 6, 216 * w ** 6), "g3 normalization")
-            reject("ordinary_equals_normalized_derivative", th * first, first, "chain rule")
-            reject("ordinary_second_missing_theta", th ** 2 * second, th * second, "chain rule squared")
-            reject("lose_period_square_sign", w ** 2,
-                   qdiv(-th ** 2 * first * g2, 18 * jj * g3), "period square inverse")
-            reject("degenerate_jet_map", jac, 0, "Jacobian nonzero")
-    require("legendre_wrong_orientation" in controls, "missing orientation test")
-    m = certificate["motives"]
-    reject("unipotent_splitting", m["separated"][0], 0, "extensions of both weights")
-    reject("identify_independent_abelian_factors", m["separated"][0], m["shared"][0],
-           "support rank")
-    reject("separate_repeated_support", m["only_lattice_map"][0], 4, "multiples of one point")
-    reject("bracket_as_full_tensor", m["square"][1], 4, "symmetric image")
-    reject("drop_residual_torus", m["alternating_residual"][2], m["square"][2],
-           "central quotient")
-    reject("add_residual_inside_bracket", m["absorbed_residual"][2], 4, "quotient by bracket")
-    reject("force_torus_from_zero_lifts", m["split_both"][2], 1, "split radical")
-    reject("discard_pure_toric_extension", m["residual_only"][2], 0, "nonzero residual")
-    reject("rectangular_rank_defect", m["independent_rectangle"][1], 5, "six independent pairs")
-    reject("multiply_all_lift_dimensions", m["multiples"][1], 10, "single symmetric support")
-    record("central_below_commutator", graded_compatibility(m["shared"], 1),
-           graded_compatibility([2, 1, 0, 6], 1))
-    record("odd_elliptic_weight", graded_compatibility(m["shared"], 1),
-           graded_compatibility([1, 1, 1, 6], 1))
+    chart = (3, -3, -4, 7, 3, 3)
+    th, w, tau = chart[3:]
+    values = ordinary_values(data["elliptic"][GRID.index(chart)], th)
+    jj, first, second, jac, g2, g3, e1, e2 = values
+    for name, column, proposed in [
+            ("legendre_wrong_orientation", 7, tau * e1 + Q(th, w)),
+            ("quasiperiod_missing_inverse", 7, tau * e1 - th),
+            ("weierstrass_g3_sign", 5, -g3),
+            ("ordinary_equals_normalized_derivative", 1, qdiv(first, th)),
+            ("ordinary_second_missing_theta", 2, qdiv(second, th)),
+            ("degenerate_jet_map", 3, 0)]:
+        test(name, elliptic_laws, (chart, values), (chart, changed(values, column, proposed)))
+    square = (w ** 2, jj, first, th, g2, g3)
+    test("lose_period_square_sign", period_square, square, changed(square, 0, -(w ** 2)))
+
+    motives = data["motives"]
+    for name, key, column, proposed in [
+            ("unipotent_splitting", "separated", 0, 0),
+            ("identify_independent_abelian_factors", "separated", 0, motives["shared"][0]),
+            ("separate_repeated_support", "only_lattice_map", 0, 4),
+            ("bracket_as_full_tensor", "square", 1, 4),
+            ("drop_residual_torus", "alternating_residual", 2, motives["square"][2]),
+            ("add_residual_inside_bracket", "absorbed_residual", 2, 4),
+            ("force_torus_from_zero_lifts", "split_both", 2, 1),
+            ("discard_pure_toric_extension", "residual_only", 2, 0),
+            ("rectangular_rank_defect", "independent_rectangle", 1, 5),
+            ("multiply_all_lift_dimensions", "multiples", 1, 10)]:
+        ref = (MOTIVES[key], motives[key])
+        test(name, radical_laws, ref, (ref[0], changed(ref[1], column, proposed)))
+    test("central_below_commutator", graded_compatibility,
+         (motives["shared"], 1), ([2, 1, 0, 6], 1))
+    test("odd_elliptic_weight", graded_compatibility, (motives["shared"], 1), ([1, 1, 1, 6], 1))
     axes = [list(unit(i, 4)) for i in range(4)]
-    record("missing_fixed_part_complement", subspace(axes, axes, rank),
-           subspace(axes[:3], axes, rank))
-    record("lose_monodromy_under_projection", subspace(axes, axes[:3], rank),
-           subspace(axes[2:], axes[:3], rank))
-    record("tangent_kernel_mistaken_for_image", subspace(axes[:2], [axes[0]], rank),
-           subspace(axes[2:], [axes[0]], rank))
-    reject("double_count_intersecting_images", rank(axes[:3] + axes[1:]), 6,
-           "dimension of sum with intersection")
-    rows = certificate["jet_counts"]
-    reject("jet_endpoint_included", [x[3] for x in rows],
-           [comb(x[1] + x[2], x[1]) for x in rows], "jets below truncation")
-    reject("zero_rank_no_constant", rows[0][3], 0, "zeroth monomial")
-    sample = KUMMER_INPUTS.index((7, -3, 5, 4, 3))
-    sample_value = Q(*certificate["kummer"][sample])
-    reject("kummer_transpose_sign", sample_value, Q(17, 35), "inverse transpose")
-    reject("kummer_missing_tate_scale", sample_value, Q(-17, 5), "connection normalization")
-    reject("enforce_analytic_chain_rule", sample_value, 0, "field differential")
-    h, upper, d0, n, q, deficit, margin = certificate["gap_tests"][0]
-    record("jet_truncation_too_small", verdict(margin > 0, "strict mean-order contradiction"),
-           verdict((upper * d0 - upper * d0) * q - comb(upper * d0 + h - 1, h) > 0,
-                   "strict mean-order contradiction"))
-    costs = certificate["period_costs"]
-    reject("legendre_saved_twice", costs["2,2,1"], -1, "full period overlap")
-    reject("ignore_cm_period_relation", costs["1,0,0"], 4, "CM parameter pair")
-    reject("omit_known_determinant", costs["2,1,1"], 2, "last pair constrained")
-    a, b, c, poles, printed, upper, detail = certificate["obstructions"]["5"]
-    reject("restrict_before_projecting", b, c, "kernel projection")
-    reject("count_five_independent_serre_shifts", poles, 5, "primitive poles")
-    reject("opposite_serre_correction", detail[-1][-2:], [-4, 20], "zeta cancellation")
-    reject("sigma_shift_denominator", detail[-1][1], 5 - 4, "elliptic multiplier")
-    reject("missing_doubling_power", detail[-1][3], 5, "divisor normalization")
-    reject("symmetric_map_vanishes", a, 0, "nonzero cross term")
-    record("printed_bound_compatible", verdict(printed > upper, "strict obstruction"),
-           verdict(printed <= upper, "strict obstruction"))
-    full, block, count, integral, lower2, upper2 = certificate["cm_obstruction"]
-    reject("replace_rosati_by_identity", block, full, "skew summand cancels")
-    reject("fractional_cm_map_integral", integral, 1, "integrality in Gaussian integers")
-    reject("exclude_supported_cm_relations", count, 0, "vanishing supported columns")
-    record("supported_formula_compatible", verdict(lower2 > upper2, "CM obstruction"),
-           verdict(lower2 <= upper2, "CM obstruction"))
-    require(len(controls) >= 30, "insufficient rejection coverage")
+    test("missing_fixed_part_complement", contains, (axes, axes), (axes[:3], axes))
+    test("lose_monodromy_under_projection", contains, (axes, axes[:3]), (axes[2:], axes[:3]))
+    test("tangent_kernel_mistaken_for_image", contains, (axes[:2], axes[:1]), (axes[2:], axes[:1]))
+    test("double_count_intersecting_images", dimension_of_sum, (axes[:3], axes[1:], 4),
+         (axes[:3], axes[1:], len(axes[:3]) + len(axes[1:])))
+
+    row = next(x for x in data["jet_counts"] if x[:3] == [4, 2, 5])
+    inclusive = comb(row[1] + row[2], row[1])
+    test("jet_endpoint_included", jet_laws, (row,), (changed(row, 3, inclusive),))
+    zero = data["jet_counts"][0]
+    test("zero_rank_no_constant", jet_laws, (zero,), (changed(zero, 3, 0),))
+    params = (7, -3, 5, 4, 3)
+    entry = Q(*data["kummer"][KUMMER_INPUTS.index(params)])
+    test("kummer_transpose_sign", kummer_law, (params, entry), (params, -entry))
+    test("kummer_missing_tate_scale", kummer_law, (params, entry), (params, params[0] * entry))
+    test("enforce_analytic_chain_rule", kummer_law, (params, entry), (params, 0))
+    gap = data["gap_tests"][0]
+    height, upper, d, n, size, codim, margin = gap
+    truncated = upper * d
+    constraints = comb(truncated + height - 1, height)
+    test("jet_truncation_too_small", gap_laws, (gap,),
+         ([height, upper, d, truncated, size, constraints, -constraints],))
+    for name, spec, wrong in [("legendre_saved_twice", (2, 2, 1), -1),
+                              ("ignore_cm_period_relation", (1, 0, 0), 4),
+                              ("omit_known_determinant", (2, 1, 1), 2)]:
+        cost = data["period_costs"]["%d,%d,%d" % spec]
+        test(name, period_budget, spec + (cost,), spec + (wrong,))
+
+    row = data["obstructions"]["5"]
+    for name, column, proposed in [("restrict_before_projecting", 1, row[2]),
+                                   ("count_five_independent_serre_shifts", 3, 5),
+                                   ("symmetric_map_vanishes", 0, 0)]:
+        test(name, obstruction_laws, (5, row), (5, changed(row, column, proposed)))
+    poles = [r[:] for r in row[6]]
+    poles[0][2] = reduced(1)  # local parameter omitted at 4 times a point of order 2
+    test("unscaled_primitive_residue", obstruction_laws, (5, row), (5, changed(row, 6, poles)))
+    shift = data["corrections"]["5"]
+    wrong_sign = [reduced(-Q(*x)) for x in shift[:2]] + shift[2:]
+    test("opposite_serre_correction", serre_identity, (5, shift), (5, wrong_sign))
+    test("missing_doubling_power", serre_identity, (5, shift), (5, changed(shift, 3, shift[2])))
+    test("printed_bound_compatible", strict_deficit, (row[4], BASE_GENERATORS),
+         (row[4], BASE_GENERATORS + ("exp(t22)", "exp(t23)")))
+    cm = data["cm_obstruction"]
+    spec = (CM_WEIGHTS, CM_MULTIPLES, -1, cm)
+    test("replace_rosati_by_identity", cm_laws, spec, changed(spec, 2, 1))
+    test("fractional_cm_map_integral", cm_laws, spec, changed(spec, 0, (6, 12)))
+    test("exclude_supported_cm_relations", cm_laws, spec, changed(spec, 3, changed(cm, 2, 0)))
+    test("supported_formula_compatible", strict_deficit, (cm[4], CM_GENERATORS),
+         (cm[4], CM_GENERATORS + ("exp(t22)", "exp(t23)")))
+
+    u5, v = divisors["U5"], divisors["V"]
+    test("sigma_shift_denominator", principal, (u5,), ({**u5, MINUS_Q: -4, ORIGIN: 3},))
+    missing = v.copy()
+    del missing[(-1, 1, 1)]
+    test("missing_torsion_translate", principal, (v,), (missing,))
+    skew = v.copy()
+    add_point(skew, (-1, 0, 0), -1)
+    add_point(skew, (-1, 1, 0), 1)
+    test("nonzero_torsion_sum", principal, (v,), (skew,))
+    # Adding a balanced principal divisor preserves degree and Abel sum
+    # but corrupts the individual orders in the pullback.
+    wrong_fiber = v.copy()
+    for pt in ((-1, 1, 0), (-1, 0, 1)):
+        add_point(wrong_fiber, pt, -2)
+    add_point(wrong_fiber, (-1, 0, 0), 4)
+    require(principal(wrong_fiber), "balanced perturbation")
+    test("balanced_wrong_pullback", doubling_fibers, (v,), (wrong_fiber,))
+    for name, key, scale in [("missing_half_in_V", "V", 2), ("wrong_U_scalar", "U5", 1)]:
+        order, coefficients = series[key]
+        bad = (order, [2 * x for x in coefficients])
+        test(name, normalization, (divisors[key], series[key], scale), (divisors[key], bad, scale))
+    sigma, zeta = series["sigma"], series["zeta"]
+    for name, target, column in [("positive_zeta_cubic", 1, 4), ("wrong_sigma_septic", 0, 6)]:
+        pair = (sigma, zeta)
+        order, coeffs = pair[target]
+        mutant = (order, changed(coeffs, column, -coeffs[column]))
+        test(name, origin_laws, pair, changed(pair, target, mutant))
     return controls
+
+
+def ordinary_values(row, theta):
+    values = [Q(*x) for x in row]
+    values[1] *= theta
+    values[2] *= theta ** 2
+    return values
+
+
+def check_cases(data, divisors, series):
+    # Validate the mathematical identities in each mode before comparison.
+    cases = list(product(MODS, LOGS))
+    require(len(cases) == len(data["dimensions"]) == 140, "dimension coverage")
+    for (mods, logs), row in zip(cases, data["dimensions"]):
+        require(dimension_laws(mods, logs, row), "dimension laws for %r, %r" % (mods, logs))
+    u, a, h, delta, j, dj, d2j = data["series"]
+    require(all(len(s) == ORDER + 1 for s in data["series"]), "q precision")
+    require(ramanujan(u, a, h, -1, 3, -1), "Ramanujan equations")
+    require(modular_jets(delta, j, dj, d2j, a), "shifted derivatives")
+    require(j[:4] == [1, 744, 196884, 21493760], "j normalization")
+    require(len(data["elliptic"]) == len(GRID) == 96, "grid coverage")
+    for params, row in zip(GRID, data["elliptic"]):
+        th, w = params[3:5]
+        ordinary = ordinary_values(row, th)
+        require(elliptic_laws(params, ordinary), "elliptic chart")
+        require(period_square(w ** 2, ordinary[0], ordinary[1], th, ordinary[4], ordinary[5]),
+                "period square")
+    for key, row in data["motives"].items():
+        p, q, residual = MOTIVES[key]
+        require(graded_compatibility(row, len(p) * len(q)), "graded dimensions: " + key)
+        require(radical_laws(MOTIVES[key], row), "quadratic forms: " + key)
+    for row in data["jet_counts"]:
+        require(jet_laws(row), "jet order")
+    for row in data["gap_tests"]:
+        require(gap_laws(row), "mean-order margin")
+    for values, entry in zip(KUMMER_INPUTS, data["kummer"]):
+        require(kummer_law(values, Q(*entry)), "Kummer identity")
+    for key, cost in data["period_costs"].items():
+        d, overlap, known = map(int, key.split(","))
+        require(period_budget(d, overlap, known, cost), "period deletion cost")
+    require(origin_laws(series["sigma"], series["zeta"]), "Laurent equations at the origin")
+    require(doubling_fibers(divisors["V"]), "doubling preimages")
+    for name, divisor in divisors.items():
+        require(principal(divisor), "degree or Abel sum: " + name)
+        require(normalization(divisor, series[name], 2 if name == "V" else 1),
+                "divisor order and normalization: " + name)
+    for key, row in data["obstructions"].items():
+        m = int(key)
+        require(obstruction_laws(m, row), "kernel and pole matrix: " + key)
+        require(strict_deficit(row[4], BASE_GENERATORS) == (m >= 4), "non-CM threshold")
+        require(serre_identity(m, data["corrections"][key]), "Serre cancellation: " + key)
+    cm = data["cm_obstruction"]
+    require(cm_laws(CM_WEIGHTS, CM_MULTIPLES, -1, cm), "CM Hermitian support")
+    require(strict_deficit(cm[4], CM_GENERATORS), "CM obstruction")
 
 
 def build(primary):
     if primary:
-        ranks, dimensions, series, grid = gauss, primary_dimension, primary_series, primary_grid
-        radical, obstruction = primary_radical, primary_obstruction
-        jets, cost = primary_jet_counts, primary_period_cost
+        dimensions, series, grid = primary_dimension, primary_series, primary_grid
+        radical, jets, cost = primary_radical, primary_jet_counts, primary_period_cost
+        laurent, divisors = primary_laurent(), primary_divisors()
+        residue = laurent["zeta"][1][0][""]
+        obstructions = {str(m): primary_obstruction(m, residue) for m in range(2, 9)}
+        corrections = primary_corrections(laurent)
     else:
-        ranks, dimensions, series, grid = gram_rank, other_dimension, other_series, other_grid
-        radical, obstruction = other_radical, other_obstruction
-        jets, cost = other_jet_counts, other_period_cost
+        dimensions, series, grid = other_dimension, other_series, other_grid
+        radical, jets, cost = other_radical, other_jet_counts, other_period_cost
+        laurent, divisors = other_laurent(), other_divisors()
+        obstructions = {str(m): other_obstruction(m) for m in range(2, 9)}
+        corrections = other_corrections()
     data = {
-        "inputs": [MODS, LOGS, GRID, MOTIVES, KUMMER_INPUTS],
+        "inputs": [MODS, LOGS, GRID, MOTIVES, KUMMER_INPUTS, BASE_GENERATORS,
+                   CM_GENERATORS, CM_WEIGHTS, CM_MULTIPLES],
         "dimensions": [dimensions(m, z) for m in MODS for z in LOGS],
         "series": series(),
         "elliptic": [grid(*v) for v in GRID],
         "motives": {k: radical(*v) for k, v in MOTIVES.items()},
-        "obstructions": {str(m): obstruction(m) for m in range(2, 9)},
+        "obstructions": obstructions,
+        "corrections": corrections,
+        "divisors": pack_divisors(divisors),
+        "laurent": pack_laurent(laurent),
         "cm_obstruction": primary_cm_kernel() if primary else other_cm_kernel(),
         "jet_counts": jets(),
         "gap_tests": primary_gap_tests() if primary else other_gap_tests(),
@@ -719,31 +1218,10 @@ def build(primary):
         "period_costs": {"%d,%d,%d" % (d, h, e): cost(d, h, e)
                          for d in (1, 2) for h in range(d + 1) for e in (0, 1)},
     }
-    require(data["series"][4][:4] == [1, 744, 196884, 21493760], "j normalization")
-    require(data["series"][5][:3] == [-1, 0, 196884], "D normalization")
-    require(data["series"][6][:3] == [1, 0, 196884], "second jet normalization")
-    for key, values in data["motives"].items():
-        p, q, z = MOTIVES[key]
-        require(graded_compatibility(values, len(p) * len(q))[0], key)
-    for key, row in data["obstructions"].items():
-        m = int(key)
-        require(row[:6] == [1, m - 1, m - 2, m - 1, m + 4, 7], "relation dimensions")
-        require(row[6] == [[0, 0, j - 1, 2 * j, 0, 0] for j in range(2, m + 1)],
-                "sigma divisor and cancellation")
-    require(data["motives"]["multiples"] == [4, 1, 1, 9], "elliptic support")
-    require(data["cm_obstruction"] == [1, 0, 5, 0, 10, 8], "CM support")
-    require(len(data["elliptic"]) == 96, "grid coverage")
-    for d, b, r, l, e in data["dimensions"]:
-        require(0 <= e <= 1 and e <= l and b == d - 1 + e and 0 <= r <= b, "rank bounds")
-    for h, l, n, small, weighted, full in data["jet_counts"]:
-        require(l < h and small <= full and small <= weighted <= n * small, "jet order")
-    for h, upper, d, n, q, codim, gap in data["gap_tests"]:
-        require(gap > 0 and gap == (n - upper * d) * q - codim, "mean-order margin")
-    for values, entry in zip(KUMMER_INPUTS, data["kummer"]):
-        th, z, y, dz, dy = values
-        require(th * y * Q(*entry) + y * dz == dy, "Kummer identity")
-    data["negative_controls"] = censor(data, ranks)
-    return json.dumps(data, sort_keys=True, ensure_ascii=True, separators=(",", ":")).encode("ascii")
+    check_cases(data, divisors, laurent)
+    data["negative_controls"] = mutation_tests(data, divisors, laurent)
+    canonical = json.dumps(data, sort_keys=True, ensure_ascii=True, separators=(",", ":"))
+    return canonical.encode("ascii")
 
 
 def main():
@@ -758,8 +1236,12 @@ def main():
     else:
         raw = build(args.mode == "primary")
     data = json.loads(raw)
+    digest = sha256(raw).hexdigest()
+    require(len(data["negative_controls"]) == EXPECTED_CONTROLS, "control count changed")
+    require(len(raw) == EXPECTED_BYTES, "canonical length changed")
+    require(digest == EXPECTED_SHA256, "canonical SHA-256 mismatch")
     print("canonical_bytes", len(raw))
-    print("canonical_sha256", sha256(raw).hexdigest())
+    print("canonical_sha256", digest)
     print("negative_controls", len(data["negative_controls"]))
     print("dimension_cases", len(data["dimensions"]), "series_terms", len(data["series"][0]),
           "elliptic_charts", len(data["elliptic"]))
